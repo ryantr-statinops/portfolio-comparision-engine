@@ -14,7 +14,7 @@ See [`../02-architecture/extension-guide.md`](../02-architecture/extension-guide
 
 - **Layout:** `src/` package (see `02-architecture/system-architecture.md` suggested layout).
 - **Config:** typed config models (pydantic) validated at load time.
-- **Data:** Pandas/NumPy for computation; Parquet for persisted panels.
+- **Data:** Pandas/NumPy for computation; Parquet + manifests for persisted panels (DuckDB optional for embedded analytics).
 - **Testing:** `pytest`; unit tests per implementation using synthetic fixtures; no network in unit tests.
 - **Quality:** `ruff` for lint/format, `mypy`/`pyright` for typing (to be confirmed in `pyproject.toml`).
 
@@ -33,8 +33,8 @@ See [`../02-architecture/extension-guide.md`](../02-architecture/extension-guide
 
 ## Dependency policy
 
-- Prefer established quant stack listed in project spec (NumPy, Pandas, SciPy, statsmodels, scikit-learn, PyTorch, CVXPY, PyPortfolioOpt, Pandera).
-- Keep heavy/optional deps (PyTorch, MLflow) optional where practical.
+- Core engine stack: NumPy, Pandas, SciPy, statsmodels, scikit-learn, CVXPY, PyPortfolioOpt, Pandera, matplotlib, Pytest; Parquet for data artifacts.
+- Keep heavy/optional deps (PyTorch, MLflow, DuckDB) optional where practical; no FastAPI/React/Postgres/Prefect/Docker in core scope.
 - Pin/lock dependencies for reproducibility (uv lock).
 
 ## Security / hygiene
