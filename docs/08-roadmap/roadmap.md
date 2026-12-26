@@ -4,7 +4,7 @@ Phased delivery plan. Each phase produces usable, testable capability while pres
 
 ## Phase 1 — MVP (runnable research loop)
 
-**Goal:** end-to-end pipeline on historical data with swappable optimizers.
+**Goal:** end-to-end engine pipeline on historical data with swappable optimizers.
 
 - Data ingestion (CSV/Parquet) + validation + preprocessing.
 - Canonical price/return panels + data version manifest.
@@ -12,10 +12,10 @@ Phased delivery plan. Each phase produces usable, testable capability while pres
 - Historical backtesting (rebalance + transaction costs).
 - Performance metrics: return, vol, Sharpe, Sortino, Max Drawdown, Calmar, VaR/CVaR.
 - Basic strategy comparison (side-by-side metrics).
-- Local run records (config + metrics + artifacts).
+- Local run records (config + metrics + artifacts) and basic matplotlib plots (equity/drawdown/allocation).
 - Contracts + registry pattern enforced from day one.
 
-**Exit criteria:** a user can run two optimizer configs on the same dataset and compare metrics reproducibly.
+**Exit criteria:** a user can run two optimizer configs on the same dataset via library/CLI and compare metrics reproducibly.
 
 ## Phase 2 — Quant Research Expansion
 
@@ -26,22 +26,22 @@ Phased delivery plan. Each phase produces usable, testable capability while pres
 - Additional optimizers: HRP, Black-Litterman, CVaR optimization.
 - Advanced constraints (sector/group bounds, turnover).
 - Expanded benchmark and comparison tooling.
+- Optional embedded DuckDB analytics/query layer over Parquet and run/metric tables (not required).
 
 **Exit criteria:** a user can swap return/risk estimators independently and compare their impact on the same optimizer.
 
-## Phase 3 — Research Platform
+## Phase 3 — Engine maturity & tracking
 
-**Goal:** full experiment platform with tracking and visualization.
+**Goal:** mature, reproducible local research engine with solid tracking and packaging.
 
-- MLflow integration (params/metrics/artifacts).
-- Experiment comparison UI/workflows.
+- MLflow integration (params/metrics/artifacts) with file store or SQLite backend.
+- Experiment comparison workflows via CLI/notebook/reports.
 - Model and dataset versioning integrated end-to-end.
 - Plugin-based registration for third-party implementations.
 - Reproducible experiment execution (pinned env + data).
-- Advanced visualization (Plotly): allocation, equity, drawdown, risk contribution.
-- Frontend (React + TypeScript) + FastAPI backend.
+- Matplotlib reporting (allocation, equity, drawdown, risk contribution) and exportable artifacts.
 
-**Exit criteria:** experiments are discoverable, comparable, and reproducible through the platform UI/API.
+**Exit criteria:** experiments are discoverable, comparable, and reproducible through local CLI/notebook workflows and recorded run artifacts.
 
 ## Cross-cutting (all phases)
 
