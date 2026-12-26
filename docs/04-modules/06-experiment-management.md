@@ -25,7 +25,7 @@ Track experiments, record configurations/results/artifacts, and enable reproduci
 |---|---|
 | Local run record (JSON/YAML + artifacts folder) | Phase 1-2 |
 | MLflow experiment tracking | Phase 3 |
-| Side-by-side run comparison | Phase 2-3 |
+| Side-by-side run comparison (CLI/notebook/report) | Phase 2-3 |
 | Model/dataset version tagging | Phase 2-3 |
 | Artifact store (weights, cov, forecasts, plots) | Phase 2-3 |
 
@@ -40,6 +40,8 @@ Track experiments, record configurations/results/artifacts, and enable reproduci
 | Weights/plots/reports | Artifacts |
 | Data version / code version | Tags |
 
+MLflow is optional and local-first in engine mode: use a file store or SQLite backend (not DuckDB), with artifacts stored locally or in the MLflow artifact store. No web platform UI is required; runs are compared via CLI, notebooks, or generated reports.
+
 ## Configuration (example shape)
 
 ```yaml
@@ -47,7 +49,7 @@ experiment:
   name: mvo-vs-risk-parity
   tracking:
     backend: local          # local | mlflow
-    uri: ./runs             # or mlflow tracking URI
+    uri: ./runs             # local path, or mlflow tracking URI (file store / SQLite)
   tags:
     dataset: us-equities-sample
 ```
