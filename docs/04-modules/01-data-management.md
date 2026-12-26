@@ -26,7 +26,7 @@ Ingest market data from multiple sources, validate it, preprocess it into canoni
 - Parquet ingestion.
 - API ingestion (provider-specific adapters; e.g., yfinance/other — selected by config).
 - Validation: Pandera schemas.
-- Storage: local Parquet + manifest (Phase 1), DuckDB catalog (later).
+- Storage: local Parquet/CSV + manifest (default, source of truth). DuckDB optional for embedded SQL query/analytics over canonical panels (not required).
 
 ## Configuration (example shape)
 
