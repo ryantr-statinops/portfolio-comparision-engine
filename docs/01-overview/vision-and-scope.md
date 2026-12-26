@@ -2,9 +2,9 @@
 
 ## Vision
 
-PortfolioLab is a **Quant Portfolio Research Platform** for building, testing, comparing, and evaluating multiple quantitative portfolio management methods within a single framework.
+PortfolioLab is a **Quant Portfolio Research Engine** for building, testing, comparing, and evaluating multiple quantitative portfolio management methods within a single framework.
 
-The goal is not to ship a single forecasting model or a single portfolio optimization algorithm, but to provide a **modular, extensible, and reproducible research environment**.
+The goal is not to ship a single forecasting model or a single portfolio optimization algorithm, but to provide a **modular, extensible, and reproducible research environment** delivered as a Python library and CLI (notebook-friendly).
 
 ## What users can do
 
@@ -20,6 +20,7 @@ The goal is not to ship a single forecasting model or a single portfolio optimiz
 - A pluggable pipeline: data -> (optional) forecasting / risk modeling -> optimization -> backtesting -> evaluation -> experiment tracking.
 - Independent, swappable implementations behind stable contracts.
 - Multi-asset portfolios (no asset- or dataset-specific logic in core modules).
+- Reproducible local runs (Python library + CLI, optional Jupyter notebooks).
 - Reproducible experiments (config + data version + code/model version + parameters + metrics + artifacts).
 - Strategy comparison on the same dataset and evaluation conditions.
 
@@ -29,11 +30,12 @@ The goal is not to ship a single forecasting model or a single portfolio optimiz
 - A single "best" built-in strategy or model.
 - Hardcoded support for a specific ticker, market, or data provider.
 - Black-box results that cannot be reproduced from recorded inputs and configuration.
+- Web UI/dashboard, REST platform service, or multi-user hosted deployment.
 
 ## Target users
 
 - Quant researchers / students exploring portfolio construction methods.
-- Developers extending the platform with new estimators or optimizers.
+- Developers extending the engine with new estimators or optimizers.
 - Anyone who needs to compare portfolio strategies under controlled, repeatable conditions.
 
 ## Core product philosophy
