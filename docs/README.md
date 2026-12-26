@@ -1,6 +1,6 @@
 # PortfolioLab Documentation
 
-PortfolioLab is a modular, extensible, and reproducible platform for quantitative portfolio research and strategy comparison.
+PortfolioLab is a modular, extensible, and reproducible quantitative portfolio research engine for strategy comparison (Python library + CLI, notebook-friendly).
 
 This `docs/` directory is the source of truth for product scope, architecture, data contracts, module interfaces, and experiment/reproducibility rules. Code should conform to the contracts defined here.
 
