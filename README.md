@@ -1,12 +1,12 @@
 # PortfolioLab
 
-**PortfolioLab** is a modular, extensible, and reproducible Quant Portfolio Research Platform for building, testing, comparing, and evaluating quantitative portfolio management methods within a single framework.
+**PortfolioLab** is a modular, extensible, and reproducible quantitative portfolio research engine for building, testing, comparing, and evaluating portfolio management methods within a single framework.
 
-> Core direction: a modular, extensible, and reproducible platform for quantitative portfolio research and strategy comparison.
+> Core direction: a modular, extensible, and reproducible engine for quantitative portfolio research and strategy comparison (Python library + CLI, notebook-friendly).
 
 ## Why PortfolioLab
 
-PortfolioLab is not a single forecasting model, not a single portfolio optimizer, and not a standalone backtesting script. It is a research environment where you can:
+PortfolioLab is not a single forecasting model, not a single portfolio optimizer, and not a standalone backtesting script. It is a research engine where you can:
 
 1. Replace models and algorithms independently.
 2. Combine multiple quantitative methods.
@@ -21,7 +21,7 @@ PortfolioLab is not a single forecasting model, not a single portfolio optimizer
 - Experiment with multiple volatility and risk-modeling methods.
 - Combine estimators with multiple portfolio optimization algorithms.
 - Backtest and evaluate strategy performance.
-- Compare results across methods and experiments.
+- Compare results across methods and experiments via Python API, CLI, or notebooks.
 
 ## Architecture (high level)
 
@@ -35,10 +35,10 @@ Market Data
   -> Backtesting
   -> Performance Evaluation
   -> Strategy Comparison
-  -> Experiment Tracking
+  -> Experiment Tracking (local / MLflow)
 ```
 
-Forecasting and Risk Modeling can be toggled independently. The optimizer can consume historical estimates directly (no hard dependency on an ML forecaster).
+Forecasting and Risk Modeling can be toggled independently. The optimizer can consume historical estimates directly (no hard dependency on an ML forecaster). The engine runs in-process and emits DataFrame/report/matplotlib artifacts.
 
 ## Core modules
 
@@ -100,9 +100,9 @@ Start at [`docs/README.md`](docs/README.md). Key references:
 
 ## Roadmap
 
-- **Phase 1 — MVP:** data ingestion/validation, MVO + Min-Var + Risk Parity, backtesting, core metrics, basic comparison.
-- **Phase 2 — Quant Research Expansion:** forecasting engine, volatility/covariance modeling, HRP/Black-Litterman/CVaR, advanced constraints.
-- **Phase 3 — Research Platform:** MLflow integration, experiment comparison, versioning, plugin architecture, React + FastAPI UI.
+- **Phase 1 — MVP:** data ingestion/validation, MVO + Min-Var + Risk Parity, backtesting, core metrics, basic comparison (CLI/library, local artifacts).
+- **Phase 2 — Quant Research Expansion:** forecasting engine, volatility/covariance modeling, HRP/Black-Litterman/CVaR, advanced constraints, optional DuckDB analytics.
+- **Phase 3 — Engine maturity & tracking:** MLflow integration (file store/SQLite backend), comparison workflows, versioning, plugin architecture, matplotlib reporting.
 
 See the full plan in [`docs/08-roadmap/roadmap.md`](docs/08-roadmap/roadmap.md).
 
@@ -110,19 +110,15 @@ See the full plan in [`docs/08-roadmap/roadmap.md`](docs/08-roadmap/roadmap.md).
 
 | Layer | Technology |
 |---|---|
-| Frontend | React + TypeScript |
-| Visualization | Plotly |
-| Backend API | FastAPI |
-| Quant Computing | Python, NumPy, Pandas, SciPy |
-| Forecasting | Statsmodels, Scikit-learn, PyTorch |
+| Language / Runtime | Python |
+| Quant Computing | NumPy, Pandas, SciPy |
+| Forecasting | statsmodels, scikit-learn, PyTorch (optional) |
 | Optimization | CVXPY, PyPortfolioOpt |
-| Experiment Tracking | MLflow |
 | Data Validation | Pandera |
-| Database | PostgreSQL |
-| Analytical Storage | DuckDB + Parquet |
-| Data Pipeline | Prefect |
+| Data / Storage | Parquet + manifests (source of truth); DuckDB embedded analytics (optional) |
+| Experiment Tracking | MLflow (optional; file store or SQLite backend) |
+| Visualization / Reporting | matplotlib (plots), DataFrame/CSV/Markdown reports |
 | Testing | Pytest |
-| Deployment | Docker |
 
 ## Status
 
