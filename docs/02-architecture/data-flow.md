@@ -56,7 +56,7 @@ Market Data (CSV/Parquet/API)
 
 ### 6. Experiment tracking (required for reproducible runs)
 - Input: resolved config + data version + component versions + metrics + artifacts.
-- Output: immutable run record (local store / MLflow in later phase).
+- Output: immutable run record (local files / MLflow tracking with file store or SQLite backend).
 
 ## Key flow rules
 
@@ -65,3 +65,4 @@ Market Data (CSV/Parquet/API)
 - **Single source of truth for data.** Downstream modules consume the canonical panel produced by Module 01, not raw vendor files.
 - **No look-ahead.** Backtest and rolling estimation must use only information available at or before the decision timestamp.
 - **Configuration drives wiring.** The pipeline runner reads an experiment spec and resolves which implementations run at each stage.
+- **Reporting is local.** Visualization and reports are matplotlib figures and DataFrame/CSV/Markdown artifacts (no web dashboard).
