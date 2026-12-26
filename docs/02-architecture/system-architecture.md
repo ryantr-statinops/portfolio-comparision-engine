@@ -4,6 +4,8 @@
 
 PortfolioLab is organized as a linear-but-configurable pipeline of independent modules. Each module has a stable contract (see [`module-contracts.md`](module-contracts.md)); concrete implementations are selected by configuration/registry.
 
+The runtime is an embedded Python engine (library + CLI, notebook-friendly): the runner/orchestrator wires modules in-process and returns DataFrame/report artifacts (no web service).
+
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                              Orchestration / Runner                          │
@@ -57,7 +59,7 @@ src/portfolio_lab/
   cli/              # CLI entrypoint (optional)
 ```
 
-> This is a target layout for the codebase; it may be introduced incrementally by phase. The contract boundaries above apply regardless of layout.
+> This is a target layout for the codebase; it may be introduced incrementally by phase. The contract boundaries above apply regardless of layout. Storage and tracking are local (Parquet/manifest + optional embedded DuckDB/MLflow), not separate services.
 
 ## Extensibility mechanism (registry)
 
