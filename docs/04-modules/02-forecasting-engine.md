@@ -1,52 +1,49 @@
+---
+id: mod-02-forecasting-engine
+title: "Module 02 — Forecasting Engine"
+status: normative
+phase: phase-1
+target_src: src/engine/forecasting/
+target_tests: tests/forecasting/
+depends_on:
+  - docs/02-architecture/module-contracts.md
+---
+
 # Module 02 — Forecasting Engine
 
-## Responsibility
+> [!NOTE]
+> **Role:** Produce expected return estimates ($\mu$) per asset over a declared horizon. Optional stage.  
+> **Target Package:** `src/engine/forecasting/` | **Test Suite:** `tests/forecasting/`
 
-Produce expected return estimates (`mu`) per asset over a configured horizon. This module is **optional** in the pipeline.
+## 1. Scope & Boundaries
 
-## Contract (summary)
+- **Owns:** Expected return estimators (`historical_mean` in Phase 1; `arima`, `xgboost`, `sklearn`, `pytorch` in Phase 2).
+- **Does NOT own:** Covariance/risk estimation, portfolio weight optimization, backtest loop.
 
-- Interface: `estimate_returns(returns: ReturnPanel, config) -> ExpectedReturnResult`
-- Input: `ReturnPanel`, `ReturnEstimatorConfig`.
-- Output: `ExpectedReturnResult` (`mu`, horizon, confidence optional, metadata).
-- Full contract: [`../02-architecture/module-contracts.md`](../02-architecture/module-contracts.md#2-forecasting-engine-contract-return-estimator).
+## 2. Target Package Layout (`src/engine/forecasting/`)
 
-## Planned implementations
-
-| Name (registry key) | Description |
-|---|---|
-| `historical_mean` | Mean of historical returns over a window (baseline) |
-| `arima` | ARIMA/auto-ARIMA per asset (statsmodels) |
-| `xgboost` | Gradient-boosted tree regressor |
-| `sklearn` | Configurable scikit-learn regressor (e.g., Ridge/ElasticNet) |
-| `pytorch` | Neural model (e.g., MLP/LSTM) for return prediction |
-
-## Configuration (example shape)
-
-```yaml
-return_estimator:
-  name: historical_mean
-  horizon: 21D
-  params:
-    window: 252
-    annualize: true
+```text
+src/engine/forecasting/
+├── __init__.py
+├── base.py              # BaseReturnEstimator & universe/NaN guards
+├── registry.py          # Name-to-estimator registry
+├── historical_mean.py   # Phase 1 baseline estimator
+└── ml/                  # Phase 2+ (arima, sklearn, xgboost, pytorch)
 ```
 
-## Capabilities
+## 3. Public API & Contracts
 
-- Multi-horizon forecasting (1D, 1W, 1M, etc., as declared).
-- Forecast uncertainty estimation when the model supports it (`confidence` field).
-- Model comparison via identical input panel + experiment tracking.
+```python
+class ReturnEstimatorProtocol(Protocol):
+    name: str
+    def estimate_returns(
+        self, returns: ReturnPanel, config: ReturnEstimatorConfig
+    ) -> ExpectedReturnResult: ...
+```
 
-## Edge cases / rules
-
-- Must not leak future data (train window ends at decision time).
-- Output universe must match requested universe; dropped assets must be explicit.
-- NaN/inf outputs are invalid (fail or flag per contract).
-- A "no-op"/historical estimator must exist so the pipeline can run without ML.
-- Feature engineering (if any) is internal to the implementation but must be deterministic/config-recorded.
-
-## Out of scope
-
-- Covariance/risk estimation (Module 03).
-- Portfolio weight construction (Module 04).
+| Registry Key | Phase | Description |
+|---|---|---|
+| `historical_mean` | Phase 1 | Rolling/expanding mean return baseline |
+| `arima` | Phase 2 | Per-asset ARIMA (`statsmodels`) |
+| `sklearn` / `xgboost` | Phase 2 | Tabular ML regressors |
+| `pytorch` | Phase 2 | Neural sequence models (MLP/LSTM) |
