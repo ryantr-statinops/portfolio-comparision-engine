@@ -53,3 +53,38 @@ class DataManagementPipeline(Protocol):
         self, source: DataSourceConfig, universe: UniverseSpec
     ) -> tuple[PricePanel, ReturnPanel, ValidationReport]: ...
 ```
+
+## 5. Mathematical Specification
+
+$$
+r_{i,t}^{\text{simple}} = \frac{P_{i,t}}{P_{i,t-1}} - 1, \qquad r_{i,t}^{\text{log}} = \ln\!\left(\frac{P_{i,t}}{P_{i,t-1}}\right)
+$$
+
+## 6. Invariants & Error Taxonomy
+
+> [!WARNING]
+> Missing-value handling (`drop`, `ffill` with limit, `raise`) must be explicit. Silent forward-fill is forbidden.
+
+| Exception | Trigger |
+|---|---|
+| `DataIngestionError` | Missing file/columns, unreadable format, or price $\le 0$ |
+| `ContractValidationError` | Duplicate `(date, asset_id)`, non-ascending index, or empty universe |
+
+## 7. Configuration Schema
+
+```yaml
+data:
+  source: {type: csv, path: data/raw/prices.csv}
+  universe: {asset_ids: [AAPL, MSFT, GOOG]}
+  date_range: {start: "2018-01-01", end: "2024-12-31"}
+  frequency: daily
+  price_field: adj_close
+  return_type: simple
+  missing_policy: drop
+```
+
+## 8. Acceptance & Verification Tests
+
+- [ ] `test_loaders.py`: Loads synthetic CSV/Parquet into canonical `PricePanel`.
+- [ ] `test_validator.py`: Rejects duplicate dates and non-positive prices with `DataIngestionError`.
+- [ ] `test_returns.py`: Matches golden simple & log return values; `data_version` deterministic.
