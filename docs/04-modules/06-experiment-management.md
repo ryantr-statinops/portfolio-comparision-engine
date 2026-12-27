@@ -1,67 +1,45 @@
+---
+id: mod-06-experiment-management
+title: "Module 06 — Experiment Management"
+status: normative
+phase: phase-1
+target_src: src/engine/experiments/
+target_tests: tests/experiments/
+depends_on:
+  - docs/02-architecture/module-contracts.md
+  - docs/05-experiments/reproducibility.md
+---
+
 # Module 06 — Experiment Management
 
-## Responsibility
+> [!NOTE]
+> **Role:** Record immutable experiment runs, store artifacts, and compare runs reproducibly.  
+> **Target Package:** `src/engine/experiments/` | **Test Suite:** `tests/experiments/`
 
-Track experiments, record configurations/results/artifacts, and enable reproducible comparison across runs.
+## 1. Scope & Boundaries
 
-## Contract (summary)
+- **Owns:** Run lifecycle management, local JSON/YAML + artifact persistence, MLflow tracking adapter (Phase 3), side-by-side run comparison.
+- **Does NOT own:** Metric computation (`05`), model training (`02`/`03`).
 
-- Interface: `record(run: ExperimentRun) -> RunRecord`, `compare(run_ids) -> ComparisonReport`
-- Full contract: [`../02-architecture/module-contracts.md`](../02-architecture/module-contracts.md#6-experiment-management-contract).
+## 2. Target Package Layout (`src/engine/experiments/`)
 
-## What an experiment captures
-
-- Input dataset identity + `data_version`.
-- Component selections (which estimator/optimizer implementations).
-- Full resolved parameters/config.
-- Code version (git commit) + environment metadata.
-- Random seed (when applicable).
-- Metrics and output artifacts.
-- Execution timestamps and status.
-
-## Planned capabilities
-
-| Capability | Phase |
-|---|---|
-| Local run record (JSON/YAML + artifacts folder) | Phase 1-2 |
-| MLflow experiment tracking | Phase 3 |
-| Side-by-side run comparison (CLI/notebook/report) | Phase 2-3 |
-| Model/dataset version tagging | Phase 2-3 |
-| Artifact store (weights, cov, forecasts, plots) | Phase 2-3 |
-
-## MLflow mapping (Phase 3)
-
-| PortfolioLab concept | MLflow concept |
-|---|---|
-| Experiment name | Experiment |
-| Run | Run |
-| Config/params | Params / tags |
-| Metrics | Metrics |
-| Weights/plots/reports | Artifacts |
-| Data version / code version | Tags |
-
-MLflow is optional and local-first in engine mode: use a file store or SQLite backend (not DuckDB), with artifacts stored locally or in the MLflow artifact store. No web platform UI is required; runs are compared via CLI, notebooks, or generated reports.
-
-## Configuration (example shape)
-
-```yaml
-experiment:
-  name: mvo-vs-risk-parity
-  tracking:
-    backend: local          # local | mlflow
-    uri: ./runs             # local path, or mlflow tracking URI (file store / SQLite)
-  tags:
-    dataset: us-equities-sample
+```text
+src/engine/experiments/
+├── __init__.py
+├── base.py              # ExperimentTrackerProtocol
+├── local_store.py       # Phase 1–2: ./runs/<run_id>/ JSON + Parquet/PNG artifacts
+├── mlflow_store.py      # Phase 3: MLflow file store / SQLite backend
+└── compare.py           # Cross-run comparison & apples-to-apples guard
 ```
 
-## Edge cases / rules
+## 3. Run Lifecycle State Machine
 
-- Runs are immutable once finalized; re-runs create a new run id.
-- A failed run still records config + error + partial artifacts for debugging.
-- Comparison must be "apples to apples": surface data version / date range / universe differences.
-- Secrets (API keys) never stored in run records.
-
-## Out of scope
-
-- Computing metrics (Module 05) — consumes them.
-- Model training itself (Modules 02/03).
+```mermaid
+stateDiagram-v2
+    [*] --> Pending : assign run_id & resolved_config
+    Pending --> Running : attach data_version & git_sha
+    Running --> Finalized : persist metrics & artifacts (immutable)
+    Running --> Failed : record error & partial artifacts
+    Finalized --> [*]
+    Failed --> [*]
+```
