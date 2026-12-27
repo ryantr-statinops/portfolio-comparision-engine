@@ -1,60 +1,53 @@
+---
+id: mod-05-strategy-evaluation
+title: "Module 05 — Strategy Evaluation"
+status: normative
+phase: phase-1
+target_src: src/engine/evaluation/
+target_tests: tests/evaluation/
+depends_on:
+  - docs/02-architecture/module-contracts.md
+  - docs/05-experiments/metrics-catalog.md
+---
+
 # Module 05 — Strategy Evaluation
 
-## Responsibility
+> [!NOTE]
+> **Role:** Simulate portfolio strategies over historical panels without look-ahead and compute metrics.  
+> **Target Package:** `src/engine/evaluation/` | **Test Suite:** `tests/evaluation/`
 
-Backtest portfolio strategies over historical data and compute performance/risk metrics for comparison.
+## 1. Scope & Boundaries
 
-## Contract (summary)
+- **Owns:** Rolling/periodic rebalance simulation, turnover & transaction cost model, metrics calculation, benchmark execution, comparison reports.
+- **Does NOT own:** Forecasting/risk estimation (`02`/`03`), optimization math (`04`), run persistence (`06`).
 
-- Interface: `evaluate(strategy: StrategySpec, data, config) -> EvaluationResult`
-- Output: equity curve, returns, drawdown, weights history, metrics, benchmark comparison.
-- Full contract: [`../02-architecture/module-contracts.md`](../02-architecture/module-contracts.md#5-strategy-evaluation-contract).
+## 2. Target Package Layout (`src/engine/evaluation/`)
 
-## Sub-components
-
-| Component | Role |
-|---|---|
-| Backtest engine | Rolling/periodic rebalance simulation |
-| Cost model | Transaction cost / slippage application |
-| Metrics calculator | Performance and risk metrics |
-| Benchmark runner | Run baseline strategy for comparison |
-| Report builder | Structured comparison output |
-
-## Planned metrics
-
-- Total Return, Annualized Return
-- Volatility (annualized)
-- Sharpe Ratio, Sortino Ratio
-- Maximum Drawdown, Calmar Ratio
-- VaR, CVaR
-
-(Definitions in [`../05-experiments/metrics-catalog.md`](../05-experiments/metrics-catalog.md).)
-
-## Configuration (example shape)
-
-```yaml
-backtest:
-  start: 2020-01-01
-  end: 2024-12-31
-  rebalance_frequency: monthly   # daily|weekly|monthly|quarterly
-  transaction_cost_bps: 10
-  slippage_bps: 0
-  benchmark:
-    name: equal_weight
-  initial_capital: 100000
+```text
+src/engine/evaluation/
+├── __init__.py
+├── backtest.py          # Rebalance loop & strict <= t slicing
+├── costs.py             # Turnover & bps cost/slippage model
+├── metrics.py           # Canonical metrics implementation
+├── benchmark.py         # Equal-weight / buy-and-hold benchmark runner
+└── report.py            # Side-by-side comparison DataFrame/Markdown builder
 ```
 
-## Edge cases / rules
+## 3. Backtest Rebalance Sequence
 
-- **No look-ahead:** weights for period `t` decided using data available <= decision time.
-- **Rebalance calendar:** defined explicitly (e.g., first/last trading day of month).
-- **Transaction costs:** applied on turnover (delta between target and current weights).
-- **Missing prices during hold:** policy explicit (halt, mark-to-last, or fail).
-- **Warm-up window:** estimation window before first rebalance must be defined.
-- **Benchmark parity:** benchmark runs under the same calendar/cost rules when comparing.
+```mermaid
+sequenceDiagram
+    participant BT as backtest.py
+    participant Est as Estimators (02/03)
+    participant Opt as Optimizer (04)
+    participant Cost as costs.py
 
-## Out of scope
-
-- Producing forecasts/covariances (Modules 02/03).
-- Defining optimization logic (Module 04).
-- Persisting experiment records (Module 06) — but outputs must be trackable.
+    BT->>BT: Validate warm_up_window <= idx(backtest.start)
+    loop Each rebalance date t
+        BT->>Est: Pass ReturnPanel.loc[:t]
+        Est-->>BT: mu_t, Sigma_t
+        BT->>Opt: optimize(mu_t, Sigma_t, w_prev)
+        Opt-->>BT: w_target
+        BT->>Cost: Apply turnover_bps * sum(|w_target - w_drifted|)
+    end
+```
