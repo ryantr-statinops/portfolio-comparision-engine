@@ -1,44 +1,38 @@
+---
+id: guide-development
+title: "Development Guide"
+status: normative
+phase: phase-1
+target_src: src/engine/
+depends_on:
+  - docs/02-architecture/module-contracts.md
+  - docs/02-architecture/traceability-matrix.md
+---
+
 # Development Guide
 
-## Principles for contributors
+## Principles for Contributors
 
-- Follow the four design principles: modularity, interchangeability, input/output independence, reproducibility.
-- Contracts first: read/update `02-architecture/module-contracts.md` before changing module boundaries.
-- No hardcoded tickers, datasets, providers, or algorithm choices in core logic.
+- Follow the four design principles in [design-principles.md](../01-overview/design-principles.md).
+- **SDD workflow:** Update contracts (`module-contracts.md`, `traceability-matrix.md`) and write an ADR (`07-decisions/`) *before* changing module boundaries in `src/engine/`.
+- Never hardcode tickers, datasets, providers, or algorithm choices.
 
-## Adding a new implementation
+## Project Conventions (`src/engine/`)
 
-See [`../02-architecture/extension-guide.md`](../02-architecture/extension-guide.md). Summary: implement contract -> register -> test with synthetic fixtures -> document.
+- **Layout:** `src/engine/` package + `tests/` suite (mapped in [traceability-matrix.md](../02-architecture/traceability-matrix.md)).
+- **Python & Packaging:** Python `>= 3.11`, managed via `uv` (`uv.lock`).
+- **Config & Validation:** Pydantic models (`extra="forbid"`) + Pandera data schemas.
+- **Quality & Testing:** `pytest` (offline synthetic fixtures only), `ruff` (lint/format), and `mypy` / `pyright` (strict typing).
 
-## Project conventions (target)
+## Testing Expectations
 
-- **Layout:** `src/` package (see `02-architecture/system-architecture.md` suggested layout).
-- **Config:** typed config models (pydantic) validated at load time.
-- **Data:** Pandas/NumPy for computation; Parquet + manifests for persisted panels (DuckDB optional for embedded analytics).
-- **Testing:** `pytest`; unit tests per implementation using synthetic fixtures; no network in unit tests.
-- **Quality:** `ruff` for lint/format, `mypy`/`pyright` for typing (to be confirmed in `pyproject.toml`).
+- [ ] Contract/invariant tests for every implementation (shape, `asset_ids` alignment, finite values, budget sum).
+- [ ] Determinism test: identical inputs + `seed` $\implies$ identical outputs.
+- [ ] Backtest no-look-ahead test (`test_no_lookahead.py`).
+- [ ] Golden metric tests on small known fixtures.
 
-## Testing expectations
+## Dependency Policy
 
-- Contract/invariant tests for every implementation (shape, labels, NaN/inf, bounds, budget sum).
-- Determinism test: same input + seed => same output.
-- Backtest no-look-ahead test (decision uses only past data).
-- Metric golden tests on small known fixtures.
-
-## When changing behavior
-
-- Bug fix: add a regression test.
-- New implementation: add isolated unit tests + registry entry + doc update.
-- Contract change: write an ADR (`07-decisions/`), update contract doc, update tests/implementations.
-
-## Dependency policy
-
-- Core engine stack: NumPy, Pandas, SciPy, statsmodels, scikit-learn, CVXPY, PyPortfolioOpt, Pandera, matplotlib, Pytest; Parquet for data artifacts.
-- Keep heavy/optional deps (PyTorch, MLflow, DuckDB) optional where practical; no FastAPI/React/Postgres/Prefect/Docker in core scope.
-- Pin/lock dependencies for reproducibility (uv lock).
-
-## Security / hygiene
-
-- Never commit secrets, API keys, or large raw datasets.
-- Add `.env`, data/raw caches, and run artifacts to `.gitignore` as appropriate.
-- Record data provenance; do not embed vendor data in source.
+- **Core stack:** NumPy, Pandas, SciPy, statsmodels, scikit-learn, CVXPY, PyPortfolioOpt, Pandera, matplotlib, Pytest; Parquet + manifests for storage.
+- **Optional heavy deps:** PyTorch, MLflow, DuckDB (never required for Phase 1 MVP).
+- **Excluded:** FastAPI, React, Postgres, Prefect, Docker.
