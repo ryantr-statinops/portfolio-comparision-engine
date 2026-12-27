@@ -1,58 +1,65 @@
+---
+id: overview-design-principles
+title: "Design Principles"
+status: normative
+phase: phase-1
+target_src: src/engine/
+---
+
 # Design Principles
 
-These principles are non-negotiable. Every module and implementation must satisfy them.
+> [!IMPORTANT]
+> These four principles are **non-negotiable**. Every module and implementation in `src/engine/` must satisfy them.
 
 ## 1. Modularity
 
-Each component is an independent module with a single responsibility and a clear interface.
+Each component is an independent module with a single responsibility and a clear contract.
 
-- A module owns its logic and exposes it only through its contract.
-- Modules do not reach into each other's internals.
-- Cross-cutting concerns (logging, config loading, tracking) are handled at orchestration boundaries, not baked into algorithm logic.
+- A module owns its domain logic and exposes it only through its contract.
+- Modules never reach into another module's private internals.
+- Cross-cutting concerns (config loading, logging, tracking) live at orchestration boundaries (`src/engine/pipeline/`), not inside algorithm logic.
 
 ## 2. Interchangeability
 
 Any implementation can be replaced without changing dependent components.
 
-Examples:
-- Swap `HistoricalMean` for `XGBoost` as the Return Estimator.
-- Swap `EWMA` for `GARCH` as the Volatility Estimator.
-- Swap `SampleCovariance` for `LedoitWolf` as the Covariance Estimator.
-- Swap `MeanVariance` for `RiskParity` as the Optimizer.
+```python
+# Dependent code relies on the contract Protocol, never a concrete class:
+def build_mu(estimator: ReturnEstimatorProtocol, returns: ReturnPanel) -> ExpectedReturnResult:
+    return estimator.estimate_returns(returns)
+```
 
-This requires: a shared contract per module role, a registry/factory for selection, and no implementation-specific assumptions downstream.
+- Swap `historical_mean` for `xgboost` as Return Estimator.
+- Swap `sample` for `ledoit_wolf` as Covariance Estimator.
+- Swap `mean_variance` for `risk_parity` as Optimizer.
 
 ## 3. Input / Output Independence
 
-Modules accept inputs and produce outputs conforming to standardized schemas.
+Modules accept and emit standardized schemas (`src/engine/contracts/`).
 
-Hardcoding is forbidden for:
-- A specific ticker or asset.
-- A specific dataset.
-- A specific forecasting model.
-- A specific optimization algorithm.
-- A specific data provider.
+> [!WARNING]
+> **Hardcoding is strictly forbidden** for tickers/assets, dataset paths, data providers, forecasting models, or optimization algorithms inside core module logic.
 
-A module must be runnable in isolation when given a valid input that satisfies its contract. This enables unit testing, benchmarking, and reuse outside the full pipeline.
+Every module must be runnable in isolation given a valid contract input—enabling offline unit testing with synthetic fixtures.
 
 ## 4. Reproducibility
 
-Every experiment must record enough information to reproduce its result:
+Every experiment must capture enough state to reproduce its exact result:
 
-- Input dataset identity and data version.
-- Model/algorithm identity and version.
-- Parameters and full resolved configuration.
-- Execution metadata (run time, environment, random seed).
-- Output metrics.
-- Results and artifacts (weights, forecasts, covariance matrices, plots, logs as applicable).
+$$
+\text{Resolved Config} + \text{Data Version} + \text{Code Version (Git SHA)} + \text{Seed} \implies \text{Deterministic Result}
+$$
 
-"Same config + same data version => same result" is the target. Where non-determinism exists (e.g., neural models), the seed and runtime must be recorded.
+- Input dataset identity and `data_version`.
+- Component names, versions, and full resolved configuration.
+- Execution metadata (UTC timestamp, Python/package versions, `seed`).
+- Output metrics and artifacts (weights, covariance matrices, plots, logs).
 
-## Enforcement checklist (for new code)
+## Enforcement Checklist (PR / Code Review)
 
-- [ ] Implements a documented contract from `02-architecture/module-contracts.md`.
-- [ ] No hardcoded asset/dataset/provider/algorithm.
-- [ ] Configurable via parameters; defaults are explicit.
-- [ ] Deterministic given seed, or records non-determinism.
-- [ ] Unit-testable with synthetic/fixture input (no external service required).
-- [ ] Emits/returns metadata needed for experiment tracking.
+- [ ] Implements a documented `Protocol` and DTO from [module-contracts.md](../02-architecture/module-contracts.md).
+- [ ] Zero hardcoded assets, datasets, providers, or algorithm names.
+- [ ] All parameters explicit, schema-validated, and serialized into resolved config.
+- [ ] Deterministic given `seed`, or explicitly documents non-determinism.
+- [ ] Offline unit tests pass with synthetic fixtures (no network calls).
+- [ ] Emits required metadata (`method`, `params`, `generated_at`).
