@@ -1,53 +1,62 @@
+---
+id: data-versioning
+title: "Dataset Versioning"
+status: normative
+phase: phase-1
+target_src: src/engine/data/store.py
+depends_on:
+  - docs/03-data-contracts/market-data-schema.md
+---
+
 # Dataset Versioning
 
-Reproducibility requires that an experiment can be tied to the exact input data it used.
+Every canonical panel carries an immutable `data_version` so experiments are strictly reproducible.
 
-## Goals
+## Data Lineage
 
-- Identify the exact dataset snapshot used by a run.
-- Detect when data changes (provider revision, re-download, corporate action update).
-- Allow re-running an experiment against the same data version.
+```mermaid
+erDiagram
+    RAW_SOURCE ||--o{ PRICE_PANEL : ingests
+    PRICE_PANEL ||--o{ RETURN_PANEL : derives
+    PRICE_PANEL ||--|| DATA_MANIFEST : records
+    RETURN_PANEL ||--o{ EXPERIMENT_RUN : feeds
 
-## Data version identifier
-
-Each canonical dataset/panel produced by Data Management carries a `data_version`:
-
-- **File-based (CSV/Parquet):** content hash (e.g., SHA-256 of canonicalized file or partition manifest) + source path + extraction timestamp.
-- **API-based:** provider + query (universe, range, fields) + extraction timestamp + response hash or provider revision id when available.
-- **Composite:** when a run uses multiple sources, `data_version` is a manifest of component versions.
-
-`data_version` is immutable. A new fetch that produces different content gets a new version.
-
-## What to record per run
-
-- `data_version` (required).
-- Source config (provider/type, path or query) — secrets redacted.
-- Universe (asset_ids) and date range.
-- Frequency, return type, adjustment policy.
-- Preprocessing steps applied (missing-value policy, alignment rule, outlier handling).
-- Row/column counts and basic stats (min/max date, asset count) for quick sanity checks.
-
-## Storage layout (target)
-
-```
-data/
-  raw/                  # immutable vendor/source extracts (optional, gitignored)
-  processed/            # canonical panels (parquet) — source of truth
-  manifests/            # data version manifests (json/yaml)
+    DATA_MANIFEST {
+        string data_version PK
+        string source_type
+        string content_sha256
+        string frequency
+        int row_count
+        string created_at_utc
+    }
 ```
 
-- Raw data is treated as immutable input; processed panels are derived and versioned.
-- Large data files are not committed; manifests (with hashes/metadata) are.
-- Parquet files + manifests are the source of truth. DuckDB (embedded, optional) may index/query these files for analytics; it is not a required service or the record of truth.
+## Version Computation
 
-## Lineage
+- **File-based (CSV/Parquet):** SHA-256 hash of canonicalized content + source metadata.
+- **API-based:** Provider + query parameters + extraction UTC timestamp + response hash.
+- **Storage layout:** `data/raw/` (gitignored), `data/processed/*.parquet` (source of truth), `data/manifests/*.json` (committed or archived).
 
-A `ReturnPanel` records the `data_version` of the `PricePanel` it was derived from, plus the transform config (return type, fill policy). This forms a simple lineage chain:
+<details>
+<summary>Example Data Manifest JSON</summary>
 
-`source extract -> price panel (data_version) -> return panel (derived_version) -> experiment run`
+```json
+{
+  "data_version": "sha256:9f86d081884c7d659a2feaa0c55ad015",
+  "source": {"type": "csv", "path": "data/raw/prices.csv"},
+  "universe": ["AAPL", "MSFT", "GOOG"],
+  "date_range": {"start": "2018-01-01", "end": "2024-12-31"},
+  "frequency": "daily",
+  "return_type": "simple",
+  "missing_policy": "drop",
+  "row_count": 1760
+}
+```
 
-## Phase guidance
+</details>
 
-- **Phase 1 (MVP):** local Parquet/CSV + manifest file with content hash and config; sufficient for reproducibility.
-- **Phase 2+:** optional embedded DuckDB analytics/query layer over Parquet and run/metric tables (not required; not a server); optional DVC or object storage for large datasets.
-- **Phase 3:** integrate data version into MLflow run tags/artifacts (MLflow backend: file store or SQLite, not DuckDB).
+## Phase Guidance
+
+- **Phase 1 (MVP):** Local Parquet/CSV + JSON manifest with SHA-256 hash.
+- **Phase 2+:** Optional embedded DuckDB analytics over Parquet + manifests.
+- **Phase 3:** Attach `data_version` as MLflow run tags (file store or SQLite backend).
