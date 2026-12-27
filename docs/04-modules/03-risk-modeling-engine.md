@@ -50,3 +50,48 @@ class CovarianceEstimatorProtocol(Protocol):
 | `ewma` | Volatility / Cov | Phase 2 |
 | `garch` / `dcc_garch` | Volatility / Cov | Phase 2 |
 | `historical` | Tail Risk (VaR/CVaR) | Phase 1 |
+
+## 4. Mathematical Specification
+
+**Sample Covariance** (over window $W$, annualized by $N$):
+$$
+\hat{\Sigma} = \frac{1}{W - 1} (R - \bar{R})^\top (R - \bar{R}), \qquad \hat{\Sigma}_{\text{ann}} = \hat{\Sigma} \cdot N
+$$
+
+**Ledoit-Wolf Shrinkage** toward structured target $F$:
+$$
+\hat{\Sigma}_{\text{LW}} = (1 - \delta)\hat{\Sigma} + \delta F, \qquad \delta \in [0, 1]
+$$
+
+**Historical VaR & CVaR** at confidence $\alpha \in (0, 1)$ (loss $L = -r$):
+$$
+\text{VaR}_\alpha = \inf\{x : P(L \le x) \ge \alpha\}, \qquad \text{CVaR}_\alpha = \mathbb{E}[L \mid L \ge \text{VaR}_\alpha]
+$$
+
+## 5. Invariants & Error Taxonomy
+
+> [!IMPORTANT]
+> **Symmetry & PSD:** $\Sigma$ must be symmetric ($\Sigma = \Sigma^\top$) and positive semi-definite ($\lambda_{\min}(\Sigma) \ge -\epsilon$). Any near-PSD projection must set `metadata["psd_adjusted"] = True`.
+
+| Exception | Trigger |
+|---|---|
+| `InsufficientHistoryError` | `len(returns) < window` or `< 2` observations |
+| `ContractValidationError` | `NaN`/`inf` in returns or non-PSD matrix when `allow_psd_projection=False` |
+
+## 6. Configuration Schema
+
+```yaml
+covariance_estimator:
+  name: ledoit_wolf
+  params: {window: 252, annualize: true}
+
+tail_risk:
+  name: historical
+  params: {confidence_levels: [0.95, 0.99]}
+```
+
+## 7. Acceptance & Verification Tests
+
+- [ ] `test_covariance.py`: Verifies symmetry, PSD eigenvalues, and annualization scaling.
+- [ ] `test_psd.py`: Verifies near-PSD projection sets `metadata["psd_adjusted"] = True`.
+- [ ] `test_tail.py`: Verifies $\text{CVaR}_\alpha \ge \text{VaR}_\alpha$ on synthetic return distributions.
