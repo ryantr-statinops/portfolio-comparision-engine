@@ -1,49 +1,46 @@
+---
+id: exp-metrics-catalog
+title: "Metrics Catalog"
+status: normative
+phase: phase-1
+target_src: src/engine/evaluation/metrics.py
+depends_on:
+  - docs/03-data-contracts/market-data-schema.md
+---
+
 # Metrics Catalog
 
-Canonical definitions for evaluation metrics. Implementations must follow these conventions.
+Canonical mathematical definitions for all evaluation metrics in `src/engine/evaluation/metrics.py`.
 
 ## Conventions
 
-- **Returns** are periodic (per bar) unless stated.
-- **Annualization factor** `N` derives from declared frequency: daily=252, weekly=52, monthly=12 (configurable; must be recorded).
-- **Risk-free rate** `rf` is annualized when provided; convert to per-period for per-period ratios as needed. Default `rf = 0`.
-- Report metrics as decimals (0.10 = 10%) unless a report layer formats as percent.
+- Let $r_t$ be periodic portfolio returns for $t = 1, \dots, T$, and $V_t$ be the equity curve ($V_0 = 1$ normalized).
+- Annualization factor $N \in \{252, 52, 12\}$ derives from `frequency`.
+- Risk-free rate $r_f$ is annualized (default $r_f = 0$). Metrics are reported as decimals (`0.10` = `10%`).
 
-## Performance
+## 1. Performance Metrics
 
-| Metric | Definition |
-|---|---|
-| **Total Return** | `(V_end / V_start) - 1` over the backtest period |
-| **Annualized Return** | `(1 + Total Return)^(N / T) - 1`, where `T` = number of periods |
-| **Cumulative Return** | Equity curve normalized to 1.0 at start: `V_t / V_start` |
+$$
+\text{Total Return} = \frac{V_T}{V_0} - 1
+$$
 
-## Risk
+$$
+\text{Annualized Return} = \left(\frac{V_T}{V_0}\right)^{N / T} - 1
+$$
 
-| Metric | Definition |
-|---|---|
-| **Volatility (ann.)** | `std(r_p) * sqrt(N)` over portfolio returns |
-| **Downside Deviation** | `sqrt(mean(min(r_p - mar, 0)^2)) * sqrt(N)` (MAR default 0) |
-| **Maximum Drawdown** | `min_t( (V_t - peak_t) / peak_t )` (negative value) |
-| **VaR (alpha)** | Loss threshold at confidence `alpha` (e.g., 95%) per configured method (historical/parametric) |
-| **CVaR / ES (alpha)** | Expected loss given loss exceeds VaR at `alpha` |
+## 2. Risk Metrics
 
-## Risk-adjusted
+**Annualized Volatility & Downside Deviation** (with Minimum Acceptable Return $\text{MAR} = 0$):
+$$
+\sigma_{\text{ann}} = \text{std}(r) \cdot \sqrt{N}, \qquad \sigma_{\text{down}} = \sqrt{\frac{1}{T}\sum_{t=1}^{T} \min(r_t - \text{MAR}, 0)^2} \cdot \sqrt{N}
+$$
 
-| Metric | Definition |
-|---|---|
-| **Sharpe Ratio** | `(ann_return - rf) / ann_volatility` |
-| **Sortino Ratio** | `(ann_return - rf) / downside_deviation` |
-| **Calmar Ratio** | `ann_return / abs(max_drawdown)` |
+**Maximum Drawdown** (non-positive):
+$$
+\text{MDD} = \min_{t \in [0, T]} \left(\frac{V_t - \max_{s \le t} V_s}{\max_{s \le t} V_s}\right)
+$$
 
-## Portfolio / turnover
-
-| Metric | Definition |
-|---|---|
-| **Turnover** | Sum of absolute weight changes at rebalance (per event or annualized, declared) |
-| **Transaction Cost** | `turnover * cost_bps / 10000` applied per rebalance |
-
-## Comparison rules
-
-- Compare strategies on identical: universe, date range, frequency, cost model, rebalance calendar.
-- Report both absolute metrics and delta vs benchmark.
-- When a metric is undefined (e.g., zero volatility, zero drawdown), return `null`/`NaN` with a reason — do not coerce to 0.
+**Value at Risk & Conditional VaR** at confidence $\alpha$ (on loss $L_t = -r_t$):
+$$
+\text{VaR}_\alpha = \inf\{x : P(L \le x) \ge \alpha\}, \qquad \text{CVaR}_\alpha = \mathbb{E}[L \mid L \ge \text{VaR}_\alpha]
+$$
