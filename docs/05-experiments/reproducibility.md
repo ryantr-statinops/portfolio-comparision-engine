@@ -1,42 +1,44 @@
+---
+id: exp-reproducibility
+title: "Reproducibility"
+status: normative
+phase: phase-1
+target_src: src/engine/experiments/
+depends_on:
+  - docs/01-overview/design-principles.md
+  - docs/03-data-contracts/dataset-versioning.md
+---
+
 # Reproducibility
 
-## Goal
+$$
+\text{Resolved Config} + \text{Data Version} + \text{Code Version (Git SHA)} + \text{Seed} \implies \text{Exact Same Result}
+$$
 
-Given a recorded run, another person (or CI) can reproduce the same result.
+## Required Capture Per Run
 
-> Target: **same config + same data version + same code version (+ same seed) => same result**.
-
-## Required capture (per run)
-
-| Item | Why |
+| Artifact / Field | Purpose |
 |---|---|
-| Full resolved config | Exact parameters and component selections |
-| `data_version` + data manifest | Exact input snapshot |
-| Code version (git commit SHA) | Exact logic |
-| Component/implementation names + versions | Exact algorithms |
-| Random seed(s) | Control stochasticity |
-| Environment metadata | Python version, OS, key package versions |
-| Output metrics | The result to compare |
-| Artifacts | Weights, covariances, forecasts, equity curve, reports |
-| Execution timestamps + status | Audit trail |
+| `resolved_config.yaml` | Exact defaults, parameters, and component selections |
+| `data_version` + manifest | Immutable input snapshot identity |
+| `git_sha` & package versions | Exact code & environment state |
+| `seed` | Controls stochastic estimators |
+| `metrics.json` & artifacts | Weights, covariances, equity curve, plots |
 
-## Reproducibility levels
+## Reproducibility Levels
 
-- **Level 1 (MVP):** config + data hash + local code state recorded; manual re-run.
-- **Level 2:** git commit pinned, lockfile, seeded, deterministic pipeline.
-- **Level 3:** MLflow-tracked runs with artifact store and environment capture.
+| Level | Target Phase | Guarantees |
+|---|---|---|
+| **Level 1 (MVP)** | Phase 1 | Resolved config + `data_version` SHA-256 + local run folder |
+| **Level 2** | Phase 2 | Pinned `uv.lock`, git SHA check, seeded deterministic pipeline |
+| **Level 3** | Phase 3 | MLflow tracking (file store / SQLite) + artifact store |
 
-## Rules
+> [!CAUTION]
+> **Non-Determinism Watch List:** GPU/CUDA kernels, unordered asset sets, unpinned external APIs, and parallel aggregation order. Always enforce sorted `asset_ids` and record `seed`.
 
-- Record the **resolved** config, not only user-provided overrides.
-- Never rely on implicit defaults that are not serialized.
-- Stochastic models must accept and log `seed`.
-- Data preprocessing is part of the experiment (policy recorded).
-- A comparison is only valid when universe, date range, frequency, and cost model are aligned (or differences are explicit).
+## Determinism Checklist
 
-## Non-determinism sources (watch list)
-
-- Neural network training (GPU/CUDA nondeterminism) — record seed + runtime.
-- Floating point order differences — enforce stable asset ordering.
-- External API data changing over time — pin via `data_version`.
-- Parallel execution ordering — aggregate deterministically.
+- [ ] Config serialized in resolved form (no implicit runtime defaults).
+- [ ] `asset_ids` explicitly sorted/preserved across every module boundary.
+- [ ] Stochastic models accept and log `seed`.
+- [ ] Comparisons enforce identical `universe`, `date_range`, `frequency`, and `cost` model.
