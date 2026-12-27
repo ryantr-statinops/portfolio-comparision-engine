@@ -56,3 +56,22 @@ target_src: src/engine/
 | 04. Portfolio Optimization | `src/engine/optimization/` | [04-modules/04-portfolio-optimization-engine.md](04-modules/04-portfolio-optimization-engine.md) |
 | 05. Strategy Evaluation | `src/engine/evaluation/` | [04-modules/05-strategy-evaluation.md](04-modules/05-strategy-evaluation.md) |
 | 06. Experiment Management | `src/engine/experiments/` | [04-modules/06-experiment-management.md](04-modules/06-experiment-management.md) |
+
+---
+
+## Documentation Status Matrix
+
+| Area | Files | Status |
+|---|---|---|
+| Overview | [vision-and-scope.md](01-overview/vision-and-scope.md), [design-principles.md](01-overview/design-principles.md), [glossary.md](01-overview/glossary.md) | Normative |
+| Architecture & Contracts | [system-architecture.md](02-architecture/system-architecture.md), [data-flow.md](02-architecture/data-flow.md), [module-contracts.md](02-architecture/module-contracts.md), [traceability-matrix.md](02-architecture/traceability-matrix.md) | Normative |
+| Data Contracts | [market-data-schema.md](03-data-contracts/market-data-schema.md), [dataset-versioning.md](03-data-contracts/dataset-versioning.md) | Normative |
+| Module Specs | `docs/04-modules/01–06` | Normative (Phase 1) |
+| Experiments & Metrics | [experiment-spec.md](05-experiments/experiment-spec.md), [metrics-catalog.md](05-experiments/metrics-catalog.md), [reproducibility.md](05-experiments/reproducibility.md) | Normative |
+| Decisions & Roadmap | [ADRs](07-decisions/README.md), [roadmap.md](08-roadmap/roadmap.md) | Active |
+
+## Conventions
+
+- Language: English (technical specs); see [_templates/README.md](_templates/README.md) for YAML frontmatter, KaTeX math, Mermaid, and Alert standards.
+- Dates use ISO-8601 (`YYYY-MM-DD`); timestamps use UTC ISO-8601 unless stated otherwise.
+- No hardcoded tickers, datasets, providers, models, or optimizers inside `src/engine/`.
