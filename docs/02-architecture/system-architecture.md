@@ -48,6 +48,41 @@ C4Container
 | 05. Strategy Evaluation | `evaluation/` | Rolling backtest loop, costs, metrics, comparison | Model training, optimization math |
 | 06. Experiment Management | `experiments/` | Run records, comparison reports, artifact tracking | Domain math (delegates to 01–05) |
 
+## Dependency Boundaries & Rules
+
+```mermaid
+flowchart TB
+    subgraph Orchestration["Orchestration Layer (src/engine/pipeline, cli, config)"]
+        Runner["Pipeline Runner & Registry"]
+    end
+
+    subgraph Domain["Domain Modules (No lateral imports)"]
+        M01["01. data/"]
+        M02["02. forecasting/"]
+        M03["03. risk/"]
+        M04["04. optimization/"]
+        M05["05. evaluation/"]
+        M06["06. experiments/"]
+    end
+
+    subgraph Shared["Shared Contracts (src/engine/contracts/)"]
+        Contracts["Protocols, DTOs & EngineError"]
+    end
+
+    Runner --> Domain
+    M01 --> Contracts
+    M02 --> Contracts
+    M03 --> Contracts
+    M04 --> Contracts
+    M05 --> Contracts
+    M06 --> Contracts
+```
+
+1. **Downward-only data flow:** Modules consume upstream outputs via `contracts/`; they never import upstream module internals.
+2. **No lateral coupling:** `forecasting/` (`02`) and `risk/` (`03`) never import each other; both feed `optimization/` (`04`).
+3. **Optimizer is input-agnostic:** `optimization/` accepts $\mu$ and/or $\Sigma$ regardless of whether they came from historical estimates or ML models.
+4. **Orchestrator wires, modules compute:** Only `pipeline/` resolves concrete implementations from the registry.
+
 ## Target Package Layout (`src/engine/`)
 
 ```text
