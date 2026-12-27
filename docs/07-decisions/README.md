@@ -22,5 +22,6 @@ ADRs capture significant architecture decisions for PortfolioLab.
 | ADR | Title | Status |
 |---|---|---|
 | [0001](adr-0001-template.md) | ADR Template | accepted |
+| [0002](adr-0002-in-process-engine-and-registry.md) | In-Process Engine (`src/engine/`) and Registry Pattern | accepted |
 
 Add new rows as decisions are made.
