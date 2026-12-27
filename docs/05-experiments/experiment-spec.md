@@ -63,3 +63,16 @@ tracking:
 
 - **Required:** `experiment.name`, `data`, `components.optimizer`, `backtest`.
 - **Conditional:** `components.return_estimator` required iff `optimizer.requires_mu == True`; `components.covariance_estimator` required iff `optimizer.requires_cov == True`.
+
+## Config Resolution Flow
+
+```mermaid
+flowchart LR
+    UserYAML["User YAML"] --> Schema["Pydantic Validation<br/>(extra='forbid')"]
+    Schema --> Cross["Cross-Field Checks<br/>(requires_mu / warm_up)"]
+    Cross --> Resolve["Fill Defaults &<br/>Attach data_version"]
+    Resolve --> Frozen["Frozen Resolved Config<br/>(persisted in RunRecord)"]
+```
+
+> [!IMPORTANT]
+> Unknown YAML keys must fail validation immediately (`extra="forbid"`). Only the **frozen resolved config** is persisted to `RunRecord`, guaranteeing reproducibility.
