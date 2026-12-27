@@ -115,3 +115,39 @@ class TailRiskEstimatorProtocol(Protocol):
 
 - **Covariance Output (`CovarianceResult`):** `asset_ids`, `cov` ($N \times N$ matrix), optional `volatility`, optional `correlation`, `frequency`, `annualized: bool`, `metadata`.
 - **Invariants:** $\Sigma$ is symmetric and positive semi-definite (PSD); if near-PSD projection is applied, `metadata["psd_adjusted"] = True`. No `NaN`/`inf`.
+
+---
+
+## 4. Portfolio Optimization Engine Contract (`src/engine/contracts/optimization.py`)
+
+```python
+class OptimizerProtocol(Protocol):
+    name: str
+    requires_mu: bool
+    requires_cov: bool
+    def optimize(self, inputs: OptimizationInput, config: OptimizerConfig) -> OptimizationResult: ...
+```
+
+- **Input (`OptimizationInput`):** `asset_ids`, `mu` (optional), `cov` (optional), `constraints: OptimizationConstraints` (`long_only`, `budget=1.0`, `min_weight`, `max_weight`, `weight_bounds`, `sector_bounds`, `turnover_limit`), `current_weights` (optional).
+- **Output (`OptimizationResult`):** `asset_ids`, `weights` (`asset_id -> float`), `expected_return`, `expected_risk`, `solver_status: Literal["optimal", "feasible", "infeasible", "error"]`, `metadata`.
+- **Invariants:** Finite weights aligned to `asset_ids`; $|\sum w_i - \text{budget}| \le 10^{-6}$; bounds respected when `optimal|feasible`. Never fabricate weights on `infeasible`.
+
+---
+
+## 5. Strategy Evaluation Contract (`src/engine/contracts/evaluation.py`)
+
+```python
+class StrategySpec(BaseModel):
+    name: str
+    return_estimator: ReturnEstimatorConfig | None = None
+    covariance_estimator: CovarianceEstimatorConfig | None = None
+    optimizer: OptimizerConfig
+    warm_up_window: int = 252  # minimum observations before first rebalance
+
+class EvaluatorProtocol(Protocol):
+    def evaluate(self, strategy: StrategySpec, data: PricePanel | ReturnPanel, config: BacktestConfig) -> EvaluationResult: ...
+```
+
+- **BacktestConfig:** `start`, `end`, `rebalance_frequency`, `transaction_cost_bps`, `slippage_bps`, `benchmark`, `initial_capital`.
+- **Output (`EvaluationResult`):** `equity_curve`, `portfolio_returns`, `drawdown_curve`, `weights_history`, `metrics: MetricsReport`, `benchmark_metrics`, `metadata`.
+- **Invariants:** Strictly no look-ahead (`slice <= t`); `data.start` must accommodate `warm_up_window` prior to `backtest.start`.
