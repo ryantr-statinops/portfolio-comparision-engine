@@ -53,3 +53,42 @@ class OptimizerProtocol(Protocol):
 | `hrp` | no | yes | Phase 2 |
 | `black_litterman` | views | yes | Phase 2 |
 | `cvar_optimization` | depends | depends | Phase 2 |
+
+## 4. Mathematical Formulations
+
+**Minimum Variance (`min_variance`):**
+$$
+\min_{w} \quad w^\top \Sigma w \qquad \text{s.t.} \quad \mathbf{1}^\top w = \text{budget}, \quad w_{\min} \le w \le w_{\max}
+$$
+
+**Mean-Variance (`mean_variance`, Max Sharpe):**
+$$
+\max_{w} \quad \frac{w^\top \mu - r_f}{\sqrt{w^\top \Sigma w}} \qquad \text{s.t.} \quad \mathbf{1}^\top w = \text{budget}, \quad w_{\min} \le w \le w_{\max}
+$$
+
+**Risk Parity (`risk_parity`, Equal Risk Contribution):**
+$$
+\min_{w > 0} \sum_{i=1}^{N} \sum_{j=1}^{N} \left( w_i (\Sigma w)_i - w_j (\Sigma w)_j \right)^2 \qquad \text{s.t.} \quad \mathbf{1}^\top w = \text{budget}
+$$
+
+## 5. Invariants & Error Taxonomy
+
+> [!IMPORTANT]
+> **Infeasible Problems:** Never fabricate fallback weights. Return `solver_status="infeasible"` with diagnostics (or raise `InfeasibleOptimizationError` if `strict=True`).
+
+- Budget tolerance: $|\sum_i w_i - \text{budget}| \le 10^{-6}$.
+- Missing required `mu` or `cov` raises `ContractValidationError` before solver invocation.
+
+## 6. Configuration Schema
+
+```yaml
+optimizer:
+  name: mean_variance
+  params: {objective: max_sharpe, risk_free_rate: 0.0}
+  constraints: {long_only: true, budget: 1.0, min_weight: 0.0, max_weight: 0.25}
+```
+
+## 7. Acceptance & Verification Tests
+
+- [ ] `test_mvo.py`, `test_min_var.py`, `test_risk_parity.py`: Verify KKT/ERC optimality on 3-asset synthetic PSD covariance.
+- [ ] `test_infeasible.py`: Verifies `max_weight=0.1` on 4 assets ($\sum w_i = 1$) returns `solver_status="infeasible"`.
