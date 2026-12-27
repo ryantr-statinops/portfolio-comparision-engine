@@ -1,49 +1,43 @@
+---
+id: guide-configuration
+title: "Configuration Guide"
+status: normative
+phase: phase-1
+target_src: src/engine/config/
+depends_on:
+  - docs/05-experiments/experiment-spec.md
+---
+
 # Configuration
 
-Configuration drives component selection and parameters. No algorithm or dataset is hardcoded.
+Configuration drives component selection and parameters in `src/engine/`. No algorithm or dataset is hardcoded.
 
 ## Principles
 
-- Config selects **which** implementation runs; code defines **how**.
-- Configs are explicit, versionable (YAML/TOML/JSON), and recorded in experiment runs.
-- Unknown keys should fail validation (avoid silent typos).
-- Defaults exist but are serialized into the resolved config.
+- Unknown keys fail Pydantic validation (`extra="forbid"`).
+- Defaults are explicitly serialized into the **resolved config** before execution.
+- Cross-field constraints (e.g., `optimizer.requires_mu` $\implies$ `return_estimator` required) are validated before any compute runs.
 
-## Main config areas
-
-### 1. Data config
-- source (type/path/provider), universe, date range, frequency
-- price field, return type, missing-value policy
-- See: `03-data-contracts/market-data-schema.md`
-
-### 2. Component config
-Each module role is selected by `name` + `params`:
+## Component Wiring Example
 
 ```yaml
-return_estimator: {name: historical_mean, params: {window: 252}}
-covariance_estimator: {name: ledoit_wolf, params: {window: 252}}
-optimizer: {name: risk_parity, params: {}, constraints: {long_only: true, budget: 1.0}}
+components:
+  return_estimator:
+    name: historical_mean
+    horizon: 21D            # top-level field
+    params: {window: 252, annualize: true}
+  covariance_estimator:
+    name: ledoit_wolf
+    params: {window: 252, annualize: true}
+  optimizer:
+    name: risk_parity
+    params: {}
+    constraints: {long_only: true, budget: 1.0}
 ```
-
-### 3. Backtest config
-- start/end, rebalance frequency, transaction_cost_bps, slippage_bps
-- benchmark selection, initial capital
-
-### 4. Experiment/tracking config
-- experiment name/tags/seed
-- tracking backend (`local` / `mlflow`) and URI
-
-## Experiment spec
-
-The full run configuration is the **experiment spec**. See [`../05-experiments/experiment-spec.md`](../05-experiments/experiment-spec.md).
-
-## Validation
-
-- Schema-validate configs before execution (pydantic or equivalent).
-- Validate cross-field constraints (e.g., optimizer requires `cov` => covariance_estimator must be set).
-- Resolve and freeze config before run; store the resolved form.
 
 ## Secrets
 
-- API keys/credentials are injected via environment variables, not stored in config files or run records.
-- Config references env var names (e.g., `${DATA_API_KEY}`) where needed.
+> [!WARNING]
+> Never store API keys or credentials in YAML configs or `RunRecord`s. Reference environment variables (e.g., `${DATA_API_KEY}`) and keep `.env` gitignored.
+
+See [`experiment-spec.md`](../05-experiments/experiment-spec.md) for the complete YAML schema.

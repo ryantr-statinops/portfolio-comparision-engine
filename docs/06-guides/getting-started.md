@@ -1,40 +1,33 @@
+---
+id: guide-getting-started
+title: "Getting Started"
+status: draft
+phase: phase-1
+target_src: src/engine/cli/main.py
+---
+
 # Getting Started
 
-> PortfolioLab is in the documentation/scaffolding phase. This guide will be updated as the MVP is implemented.
+> [!NOTE]
+> PortfolioLab is currently in the **documentation/spec phase**. `src/engine/` will be scaffolded following [roadmap.md](../08-roadmap/roadmap.md).
 
-## Planned (Phase 1 MVP)
+## Prerequisites (Planned Phase 1 MVP)
 
-### Prerequisites
-- Python >= 3.11 (target; confirm in `pyproject.toml` when created)
+- Python `>= 3.11`
 - `uv` (recommended) or `pip`
 
-### Setup (planned)
+## Planned Setup & First Run
 
 ```bash
-# clone / enter repo
 cd portfolio-comparision-engine
-
-# install
 uv sync
-
-# run tests
 uv run pytest
-
-# run an experiment (example)
 uv run portfoliolab run --config configs/experiments/mvp_mvo.yaml
 ```
 
-## What the MVP will support
+## What Phase 1 MVP Will Support
 
-- Load price data from CSV/Parquet.
-- Validate and compute returns.
-- Optimize with: Mean-Variance, Minimum Variance, Risk Parity.
-- Backtest with configurable rebalance and transaction costs.
-- Output performance metrics and basic comparison.
-
-## Current status
-
-- Docs/contracts: in progress (this folder).
-- Code: not yet scaffolded.
-
-See [`../08-roadmap/roadmap.md`](../08-roadmap/roadmap.md) for phased delivery.
+- Load and validate CSV/Parquet market data into canonical `PricePanel` / `ReturnPanel`.
+- Optimize portfolios with `mean_variance`, `min_variance`, and `risk_parity`.
+- Backtest with configurable rebalance frequency, `warm_up_window`, and transaction costs.
+- Output `MetricsReport`, local run records, and `matplotlib` plots.
