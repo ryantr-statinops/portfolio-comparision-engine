@@ -1,86 +1,52 @@
+---
+id: data-market-schema
+title: "Market Data Schema"
+status: normative
+phase: phase-1
+target_src: src/engine/contracts/data.py
+depends_on:
+  - docs/01-overview/glossary.md
+---
+
 # Market Data Schema
 
-Canonical schemas for market data flowing through the pipeline. All modules downstream of Data Management consume these schemas.
+Canonical schemas for all market data flowing through `src/engine/`.
 
-## 1. Asset identifier
+## 1. Asset Identifier
 
-- Field: `asset_id` (string). Example: `AAPL`, `BTC-USD`.
-- Stable within a dataset; mapping to provider-specific symbols lives in source config, not in core logic.
+- `asset_id`: non-empty `str` (e.g., `AAPL`, `BTC-USD`).
+- Provider symbol mapping lives in source config, never in core logic.
 
-## 2. Price panel (canonical)
+## 2. Canonical Panels
 
-Represents adjusted prices per asset over time.
+### `PricePanel`
+- Index: `date` (UTC-normalized `datetime`/`date`, strictly ascending, unique).
+- Columns: `<asset_id>` floats (`adj_close > 0`).
+- Required metadata: `data_version`, `frequency` (`daily|weekly|monthly`), `source`, optional `currency`.
 
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| `date` | date/datetime (UTC-normalized) | yes | index; sorted ascending; unique per row |
-| `<asset_id>` columns | float | yes (per universe) | adjusted close price; > 0 |
+### `ReturnPanel`
+- Index & columns aligned to `PricePanel`.
+- Required metadata: `return_type` (`simple|log`), `frequency`, `data_version` (derived from `PricePanel`).
 
-**Long-form equivalent** (allowed at ingestion, normalized before downstream use):
+## 3. Return & Annualization Formulas
 
-| Field | Type | Required |
-|---|---|---|
-| `date` | date/datetime | yes |
-| `asset_id` | string | yes |
-| `adj_close` | float | yes |
-| `open/high/low/close/volume` | float | optional (raw layer) |
+**Simple return** (default):
+$$
+r_{i,t}^{\text{simple}} = \frac{P_{i,t}}{P_{i,t-1}} - 1
+$$
 
-**Metadata (required):**
-- `data_version`: immutable id/hash of the snapshot.
-- `frequency`: `daily|weekly|monthly` (or explicit calendar).
-- `source`: provider/config identifier.
-- `currency` (optional, but required for multi-currency datasets).
-- `calendar` / timezone note.
+**Log return** (when declared in config):
+$$
+r_{i,t}^{\text{log}} = \ln\!\left(\frac{P_{i,t}}{P_{i,t-1}}\right)
+$$
 
-## 3. Return panel (canonical)
+**Annualization** (with `N` = `252` daily, `52` weekly, `12` monthly):
+$$
+\mu_{\text{ann}} = \bar{r} \cdot N, \qquad \sigma_{\text{ann}} = \sigma_r \cdot \sqrt{N}
+$$
 
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| `date` | date/datetime | yes | index; aligned to price panel |
-| `<asset_id>` columns | float | yes | return for the period ending at `date` |
+## 4. Expected Return (`mu`), Covariance (`Sigma`), and Weights
 
-**Metadata (required):**
-- `return_type`: `simple` (default) or `log`.
-- `frequency`: same as source prices.
-- `data_version`: derived-from price data version.
-- `formula` (declarative): e.g., `simple = p_t / p_{t-1} - 1`.
-
-## 4. Expected return vector (`mu`)
-
-| Field | Type | Required |
-|---|---|---|
-| `asset_id` | string | yes |
-| `expected_return` | float | yes |
-
-Metadata: `horizon`, `return_type`, `annualized` (bool), `method`, `params`, `generated_at`.
-
-## 5. Covariance matrix (`Sigma`)
-
-- N x N matrix with `asset_ids` as both row and column labels, identical order.
-- Values: covariance of returns (per frequency unit) unless `annualized: true`.
-- Metadata: `frequency`, `annualized`, `method`, `params`, `window`, `generated_at`.
-
-## 6. Portfolio weights
-
-| Field | Type | Required |
-|---|---|---|
-| `asset_id` | string | yes |
-| `weight` | float | yes |
-
-Metadata: `as_of` (decision date), `method`, `constraints`, `budget`.
-
-## 7. Validation rules (Data Management)
-
-- No duplicate `(date, asset_id)`.
-- Dates sorted ascending; frequency consistent (or gaps explicitly reported).
-- Prices finite and > 0.
-- Return panel universe matches requested universe (missing assets reported).
-- Missing values handled by an explicit policy (`drop`, `ffill` limited, `raise`) recorded in metadata — never silent.
-- No look-ahead adjustments applied without recording the rule.
-
-## 8. Conventions
-
-- **Default price:** adjusted close.
-- **Default return:** simple return.
-- **Annualization:** `mean * periods_per_year`, `vol * sqrt(periods_per_year)`; `periods_per_year` derived from declared frequency (e.g., 252 daily, 52 weekly, 12 monthly) and stated explicitly.
-- **Timezone:** normalize to UTC for timestamps; date-only series use exchange/calendar convention declared in metadata.
+- **`mu`:** `asset_id -> float`, aligned to `asset_ids`, accompanied by `horizon`, `annualized`, `method`, `generated_at`.
+- **`Sigma`:** $N \times N$ symmetric PSD matrix with identical `asset_ids` row/column order.
+- **`weights`:** `asset_id -> float` with `as_of`, `method`, `constraints`, `budget`.
