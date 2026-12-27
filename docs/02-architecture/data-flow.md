@@ -38,3 +38,38 @@ flowchart LR
 4. **Portfolio Optimization (`04`) — Required:** Consume $\mu$ (optional), $\Sigma$ (optional), constraints, and `current_weights` → emit `OptimizationResult`.
 5. **Backtesting & Evaluation (`05`) — Required:** Execute rolling/periodic rebalance over `PricePanel`/`ReturnPanel` → apply transaction costs → compute `MetricsReport` and benchmark delta.
 6. **Experiment Tracking (`06`) — Required:** Persist resolved config + `data_version` + git SHA + metrics + artifacts to local store (or MLflow in Phase 3).
+
+## Runtime Rebalance Sequence (No Look-Ahead)
+
+```mermaid
+sequenceDiagram
+    participant Runner as Pipeline Runner
+    participant Eval as 05. Backtest Engine
+    participant Fcst as 02. Return Estimator
+    participant Risk as 03. Risk Estimator
+    participant Opt as 04. Optimizer
+
+    loop At each rebalance date t
+        Eval->>Eval: Slice ReturnPanel[:, :t] (strictly <= t)
+        opt return_estimator configured
+            Eval->>Fcst: estimate_returns(slice_t, horizon)
+            Fcst-->>Eval: ExpectedReturnResult (mu)
+        end
+        opt covariance_estimator configured
+            Eval->>Risk: estimate_covariance(slice_t)
+            Risk-->>Eval: CovarianceResult (Sigma)
+        end
+        Eval->>Opt: optimize(OptimizationInput(mu, Sigma, current_w))
+        Opt-->>Eval: OptimizationResult (target_w)
+        Eval->>Eval: Compute turnover & transaction cost, hold to t+1
+    end
+```
+
+> [!WARNING]
+> **No Look-Ahead Guarantee:** Every rolling window slice passed to `02` and `03` at decision timestamp $t$ must strictly satisfy $\text{index} \le t$.
+
+## Key Flow Rules
+
+- **Forecasting and Risk Modeling are independently toggleable.**
+- **Single source of truth for data:** Downstream modules consume canonical panels from `01`, never raw vendor files.
+- **Reporting is local:** Outputs are `matplotlib` figures and DataFrame/CSV/Markdown/Parquet artifacts.
