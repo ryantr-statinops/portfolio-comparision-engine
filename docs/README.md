@@ -1,41 +1,58 @@
+---
+id: docs-index
+title: "PortfolioLab Documentation Hub"
+status: normative
+phase: phase-1
+target_src: src/engine/
+---
+
 # PortfolioLab Documentation
 
-PortfolioLab is a modular, extensible, and reproducible quantitative portfolio research engine for strategy comparison (Python library + CLI, notebook-friendly).
+**PortfolioLab** is a modular, extensible, and reproducible quantitative portfolio research engine (Python library + CLI, notebook-friendly). This `docs/` directory is the **single source of truth** for architecture, normative contracts, mathematical definitions, and `src/engine/` specifications.
 
-This `docs/` directory is the source of truth for product scope, architecture, data contracts, module interfaces, and experiment/reproducibility rules. Code should conform to the contracts defined here.
+> [!IMPORTANT]
+> **Contracts are normative:** If `src/engine/` and `docs/` disagree, update the contract first (via an ADR when breaking), then update the implementation and tests.
 
-## How to read
+---
 
-1. **Start here (context and rules)**
-   - [`01-overview/vision-and-scope.md`](01-overview/vision-and-scope.md) — what PortfolioLab is and is not.
-   - [`01-overview/design-principles.md`](01-overview/design-principles.md) — the four non-negotiable design principles.
-   - [`01-overview/glossary.md`](01-overview/glossary.md) — canonical terminology.
+## Navigation by Diátaxis
 
-2. **Understand the system**
-   - [`02-architecture/system-architecture.md`](02-architecture/system-architecture.md) — module boundaries and dependency rules.
-   - [`02-architecture/data-flow.md`](02-architecture/data-flow.md) — end-to-end workflow and optional stages.
-   - [`02-architecture/module-contracts.md`](02-architecture/module-contracts.md) — **core** input/output contracts that make modules interchangeable.
-   - [`02-architecture/extension-guide.md`](02-architecture/extension-guide.md) — how to add a new implementation without changing other modules.
+| Category | Purpose | Documents |
+|---|---|---|
+| **Tutorials** | Learning-oriented setup & first run | [Getting Started](06-guides/getting-started.md) |
+| **How-to Guides** | Task-oriented recipes & extension | [Configuration](06-guides/configuration.md), [Extension Guide](02-architecture/extension-guide.md), [Development Guide](06-guides/development-guide.md) |
+| **Explanation** | Why the system is designed this way | [Vision & Scope](01-overview/vision-and-scope.md), [Design Principles](01-overview/design-principles.md), [System Architecture](02-architecture/system-architecture.md), [Data Flow](02-architecture/data-flow.md), [Reproducibility](05-experiments/reproducibility.md), [ADRs](07-decisions/README.md) |
+| **Reference** | Normative contracts, schemas & math | [Module Contracts](02-architecture/module-contracts.md), [Traceability Matrix](02-architecture/traceability-matrix.md), [Market Data Schema](03-data-contracts/market-data-schema.md), [Dataset Versioning](03-data-contracts/dataset-versioning.md), [Module Specs (01–06)](#module-specifications-04-modules), [Experiment Spec](05-experiments/experiment-spec.md), [Metrics Catalog](05-experiments/metrics-catalog.md), [Glossary](01-overview/glossary.md) |
 
-3. **Data & experiments**
-   - [`03-data-contracts/market-data-schema.md`](03-data-contracts/market-data-schema.md) — canonical market data / returns schema.
-   - [`03-data-contracts/dataset-versioning.md`](03-data-contracts/dataset-versioning.md) — data versioning and lineage.
-   - [`05-experiments/experiment-spec.md`](05-experiments/experiment-spec.md) — experiment configuration structure.
-   - [`05-experiments/reproducibility.md`](05-experiments/reproducibility.md) — what must be captured to reproduce a result.
-   - [`05-experiments/metrics-catalog.md`](05-experiments/metrics-catalog.md) — metric definitions and conventions.
+---
 
-4. **Module details** (`04-modules/`)
-   - One file per module: responsibility, contract, planned implementations, configuration, edge cases.
+## Reading Paths by Role
 
-5. **Working in the repo**
-   - [`06-guides/getting-started.md`](06-guides/getting-started.md), [`configuration.md`](06-guides/configuration.md), [`development-guide.md`](06-guides/development-guide.md).
-   - [`07-decisions/`](07-decisions/README.md) — Architecture Decision Records (ADRs).
-   - [`08-roadmap/roadmap.md`](08-roadmap/roadmap.md) — phased delivery plan.
+### 1. Quant Researcher (Using the Engine)
+1. [Vision & Scope](01-overview/vision-and-scope.md) — what PortfolioLab does and does not do.
+2. [Getting Started](06-guides/getting-started.md) & [Configuration](06-guides/configuration.md) — how to configure and run experiments.
+3. [Experiment Spec](05-experiments/experiment-spec.md) & [Metrics Catalog](05-experiments/metrics-catalog.md) — YAML structure and exact metric formulas.
 
-## Conventions
+### 2. Module Contributor (Adding an Estimator / Optimizer)
+1. [Design Principles](01-overview/design-principles.md) — modularity and zero-hardcoding rules.
+2. [Module Contracts](02-architecture/module-contracts.md) — Python `Protocol`s, DTOs, invariants, and error taxonomy.
+3. [Extension Guide](02-architecture/extension-guide.md) — step-by-step checklist to implement, register, and test.
+4. Target spec in `04-modules/` + [Development Guide](06-guides/development-guide.md).
 
-- Language: English.
-- Contracts are normative: if code and docs disagree, update the contract (via ADR when breaking) then the code.
-- Every new implementation must declare which contract it satisfies and be runnable in isolation given a valid input.
-- No hardcoded tickers, datasets, providers, models, or optimizers inside module logic; selection happens via configuration/registry.
-- Dates use ISO-8601 (`YYYY-MM-DD`); timestamps use UTC ISO-8601 unless stated otherwise.
+### 3. Core Maintainer (Architecture & Implementation)
+1. [System Architecture](02-architecture/system-architecture.md) & [Data Flow](02-architecture/data-flow.md) — C4 views and dependency boundaries.
+2. [Traceability Matrix](02-architecture/traceability-matrix.md) — 1-to-1 mapping from specs to `src/engine/` and `tests/`.
+3. [ADRs](07-decisions/README.md) & [Roadmap](08-roadmap/roadmap.md) — recorded architectural decisions and phased delivery.
+
+---
+
+## Module Specifications (`04-modules/`)
+
+| Module | Package (`src/engine/`) | Spec |
+|---|---|---|
+| 01. Data Management | `src/engine/data/` | [01-data-management.md](04-modules/01-data-management.md) |
+| 02. Forecasting Engine | `src/engine/forecasting/` | [02-forecasting-engine.md](04-modules/02-forecasting-engine.md) |
+| 03. Risk Modeling Engine | `src/engine/risk/` | [04-modules/03-risk-modeling-engine.md](04-modules/03-risk-modeling-engine.md) |
+| 04. Portfolio Optimization | `src/engine/optimization/` | [04-modules/04-portfolio-optimization-engine.md](04-modules/04-portfolio-optimization-engine.md) |
+| 05. Strategy Evaluation | `src/engine/evaluation/` | [04-modules/05-strategy-evaluation.md](04-modules/05-strategy-evaluation.md) |
+| 06. Experiment Management | `src/engine/experiments/` | [04-modules/06-experiment-management.md](04-modules/06-experiment-management.md) |
