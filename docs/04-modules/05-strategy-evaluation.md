@@ -51,3 +51,39 @@ sequenceDiagram
         BT->>Cost: Apply turnover_bps * sum(|w_target - w_drifted|)
     end
 ```
+
+## 4. Mathematical Specification
+
+At rebalance date $t$, let $w_t^-$ be pre-rebalance drifted weights and $w_t^+$ be target weights:
+$$
+\tau_t = \sum_{i=1}^{N} \left|w_{i,t}^+ - w_{i,t}^-\right|, \qquad \text{Cost}_t = \tau_t \cdot \frac{\text{cost\_bps} + \text{slippage\_bps}}{10{,}000}
+$$
+
+Net portfolio return at period $t$:
+$$
+R_{p,t} = \left(\sum_{i=1}^{N} w_{i,t}^+ r_{i,t}\right) - \text{Cost}_t
+$$
+
+## 5. Invariants & Error Taxonomy
+
+> [!WARNING]
+> **Warm-up & No Look-Ahead:** Data prior to `backtest.start` must cover at least `strategy.warm_up_window` observations, otherwise raise `InsufficientHistoryError`. Benchmark runs on identical calendar and cost rules.
+
+## 6. Configuration Schema
+
+```yaml
+backtest:
+  start: "2020-01-01"
+  end: "2024-12-31"
+  rebalance_frequency: monthly
+  transaction_cost_bps: 10
+  slippage_bps: 0
+  benchmark: {name: equal_weight}
+  initial_capital: 100000
+```
+
+## 7. Acceptance & Verification Tests
+
+- [ ] `test_no_lookahead.py`: Perturbing future prices $t > t_0$ leaves weights at $t_0$ bit-for-bit identical.
+- [ ] `test_backtest.py`: Verifies turnover cost deduction and `warm_up_window` guard.
+- [ ] `test_metrics_golden.py`: Matches golden Sharpe, Sortino, Max Drawdown, Calmar on fixture series.
