@@ -1,52 +1,55 @@
+---
+id: mod-04-portfolio-optimization
+title: "Module 04 — Portfolio Optimization Engine"
+status: normative
+phase: phase-1
+target_src: src/engine/optimization/
+target_tests: tests/optimization/
+depends_on:
+  - docs/02-architecture/module-contracts.md
+---
+
 # Module 04 — Portfolio Optimization Engine
 
-## Responsibility
+> [!NOTE]
+> **Role:** Compute optimal portfolio weights $w$ from $\mu$, $\Sigma$, and composable constraints. **Core module.**  
+> **Target Package:** `src/engine/optimization/` | **Test Suite:** `tests/optimization/`
 
-Compute portfolio weights from expected returns, risk inputs, and constraints. This is the **core module**.
+## 1. Scope & Boundaries
 
-## Contract (summary)
+- **Owns:** Optimization solvers (`mean_variance`, `min_variance`, `risk_parity` in Phase 1; `hrp`, `black_litterman`, `cvar_optimization` in Phase 2), constraint validation, solver status reporting.
+- **Does NOT own:** Estimating $\mu$ or $\Sigma$ (`02`/`03`), running the backtest loop (`05`).
 
-- Interface: `optimize(inputs: OptimizationInput, config) -> OptimizationResult`
-- Inputs: `asset_ids`, optional `mu`, optional `cov`, `constraints`, optional `current_weights`.
-- Output: `weights`, solver status, expected portfolio return/risk, metadata.
-- Full contract: [`../02-architecture/module-contracts.md`](../02-architecture/module-contracts.md#4-portfolio-optimization-engine-contract).
+## 2. Target Package Layout (`src/engine/optimization/`)
 
-## Planned implementations
-
-| Name (registry key) | Needs `mu` | Needs `cov` | Description |
-|---|---:|---:|---|
-| `mean_variance` | yes | yes | Max Sharpe / return-target / risk-aversion MVO |
-| `min_variance` | no | yes | Minimum variance portfolio |
-| `risk_parity` | no | yes | Equal risk contribution |
-| `hrp` | no | yes (or corr) | Hierarchical Risk Parity |
-| `black_litterman` | yes (views) | yes | Black-Litterman posterior + optimization |
-| `cvar_optimization` | depends | depends | CVaR/expected-shortfall constrained optimization |
-
-## Configuration (example shape)
-
-```yaml
-optimizer:
-  name: mean_variance
-  params:
-    objective: max_sharpe        # max_sharpe | min_vol | target_return
-    risk_free_rate: 0.0
-  constraints:
-    long_only: true
-    budget: 1.0
-    min_weight: 0.0
-    max_weight: 0.25
+```text
+src/engine/optimization/
+├── __init__.py
+├── base.py              # Input validator (requires_mu / requires_cov) & tolerance checks
+├── registry.py          # Name-to-optimizer registry
+├── mean_variance.py     # Phase 1: MVO (max_sharpe, min_vol, target_return)
+├── min_variance.py      # Phase 1: Global minimum variance
+├── risk_parity.py       # Phase 1: Equal risk contribution
+└── advanced/            # Phase 2+: hrp.py, black_litterman.py, cvar.py
 ```
 
-## Edge cases / rules
+## 3. Public API & Contracts
 
-- **Input validation:** optimizer declares required inputs; runner rejects missing inputs before solve.
-- **Infeasible constraints:** return `solver_status=infeasible` with diagnostics; never return fabricated weights.
-- **Numerical stability:** handle near-singular covariance (document regularization if applied).
-- **Weight tolerance:** budget/bounds enforced within stated tolerance (e.g., 1e-6).
-- **No hidden data access:** optimizer consumes only provided inputs/config.
-- **Determinism:** same inputs + same config => same weights (for deterministic solvers).
+```python
+class OptimizerProtocol(Protocol):
+    name: str
+    requires_mu: bool
+    requires_cov: bool
+    def optimize(
+        self, inputs: OptimizationInput, config: OptimizerConfig
+    ) -> OptimizationResult: ...
+```
 
-## Out of scope
-
-- Estimating `mu` or `Sigma` (Modules 02/03).
-- Running the backtest loop (Module 05).
+| Registry Key | `requires_mu` | `requires_cov` | Phase |
+|---|:---:|:---:|---|
+| `mean_variance` | yes | yes | Phase 1 |
+| `min_variance` | no | yes | Phase 1 |
+| `risk_parity` | no | yes | Phase 1 |
+| `hrp` | no | yes | Phase 2 |
+| `black_litterman` | views | yes | Phase 2 |
+| `cvar_optimization` | depends | depends | Phase 2 |
