@@ -50,3 +50,13 @@ $$
 - **`mu`:** `asset_id -> float`, aligned to `asset_ids`, accompanied by `horizon`, `annualized`, `method`, `generated_at`.
 - **`Sigma`:** $N \times N$ symmetric PSD matrix with identical `asset_ids` row/column order.
 - **`weights`:** `asset_id -> float` with `as_of`, `method`, `constraints`, `budget`.
+
+## 5. Validation Rules & Conventions
+
+> [!WARNING]
+> **No Silent Forward-Fill or Look-Ahead:** Missing-value policies (`drop`, `ffill` with max limit, `raise`) must be explicitly declared and recorded in metadata.
+
+- No duplicate `(date, asset_id)` entries.
+- Dates sorted strictly ascending; calendar gaps reported in `ValidationReport`.
+- Adjusted close prices must be finite and $> 0$.
+- Timestamps normalized to **UTC ISO-8601**; date-only series declare exchange calendar convention in metadata.
