@@ -1,59 +1,52 @@
+---
+id: mod-03-risk-modeling-engine
+title: "Module 03 — Risk Modeling Engine"
+status: normative
+phase: phase-1
+target_src: src/engine/risk/
+target_tests: tests/risk/
+depends_on:
+  - docs/02-architecture/module-contracts.md
+---
+
 # Module 03 — Risk Modeling Engine
 
-## Responsibility
+> [!NOTE]
+> **Role:** Estimate volatility, covariance ($\Sigma$), correlation, and tail risk (VaR/CVaR).  
+> **Target Package:** `src/engine/risk/` | **Test Suite:** `tests/risk/`
 
-Estimate portfolio risk inputs: volatility, covariance/correlation, and tail risk (VaR/CVaR). This module is **optional** when an optimizer does not require its outputs.
+## 1. Scope & Boundaries
 
-## Contract (summary)
+- **Owns:** Covariance estimators, volatility models, tail-risk estimators, near-PSD projection.
+- **Does NOT own:** Return forecasting, portfolio optimization.
 
-- Covariance: `estimate_covariance(returns: ReturnPanel, config) -> CovarianceResult`
-- Tail risk: `estimate_tail_risk(returns, config) -> TailRiskResult`
-- Full contract: [`../02-architecture/module-contracts.md`](../02-architecture/module-contracts.md#3-risk-modeling-engine-contract).
+## 2. Target Package Layout (`src/engine/risk/`)
 
-## Sub-components
-
-| Component | Role |
-|---|---|
-| Volatility estimator | Per-asset (and optionally portfolio) volatility |
-| Covariance estimator | N x N covariance matrix (primary optimizer input) |
-| Correlation estimator | Derived or directly modeled correlation |
-| Tail risk estimator | VaR / CVaR at confidence levels |
-
-## Planned implementations
-
-| Name (registry key) | Type | Description |
-|---|---|---|
-| `sample` | covariance | Sample covariance matrix |
-| `ledoit_wolf` | covariance | Shrinkage covariance (Ledoit-Wolf) |
-| `ewma` | volatility/cov | Exponentially weighted moving average |
-| `garch` | volatility | GARCH-family volatility (per-asset) |
-| `dcc_garch` | covariance | Dynamic conditional correlation |
-| `lstm_vol` | volatility | LSTM-based volatility model |
-
-## Configuration (example shape)
-
-```yaml
-covariance_estimator:
-  name: ledoit_wolf
-  params:
-    window: 252
-    annualize: true
-
-tail_risk:
-  name: historical
-  params:
-    confidence_levels: [0.95, 0.99]
+```text
+src/engine/risk/
+├── __init__.py
+├── base.py              # PSD validation & near-PSD projection helpers
+├── registry.py          # Covariance & tail-risk registries
+├── sample.py            # Phase 1: Sample covariance
+├── ledoit_wolf.py       # Phase 1–2: Ledoit-Wolf shrinkage covariance
+├── ewma.py              # Phase 2: Exponentially weighted covariance
+└── tail.py              # Phase 1–2: Historical & parametric VaR/CVaR
 ```
 
-## Edge cases / rules
+## 3. Public API & Contracts
 
-- Covariance matrix must be symmetric and PSD; if an estimator produces non-PSD output, apply a documented correction (e.g., near-PSD projection) and record it in metadata.
-- Asset order/labels must be explicit and consistent with `mu`/optimizer inputs.
-- Annualization must be declared (factor + frequency).
-- Look-ahead forbidden in rolling/backtest contexts.
-- Missing/insufficient history: fail clearly (minimum window requirement per implementation).
+```python
+class CovarianceEstimatorProtocol(Protocol):
+    name: str
+    def estimate_covariance(
+        self, returns: ReturnPanel, config: CovarianceEstimatorConfig
+    ) -> CovarianceResult: ...
+```
 
-## Out of scope
-
-- Return forecasting (Module 02).
-- Weight optimization (Module 04).
+| Registry Key | Role | Phase |
+|---|---|---|
+| `sample` | Covariance | Phase 1 |
+| `ledoit_wolf` | Covariance | Phase 1–2 |
+| `ewma` | Volatility / Cov | Phase 2 |
+| `garch` / `dcc_garch` | Volatility / Cov | Phase 2 |
+| `historical` | Tail Risk (VaR/CVaR) | Phase 1 |
