@@ -1,51 +1,43 @@
+---
+id: roadmap
+title: "Roadmap"
+status: normative
+phase: phase-1
+target_src: src/engine/
+---
+
 # Roadmap
 
-Phased delivery plan. Each phase produces usable, testable capability while preserving the core contracts.
+Phased delivery plan for `src/engine/`. Each phase delivers testable capability while preserving normative contracts.
 
-## Phase 1 — MVP (runnable research loop)
+```mermaid
+flowchart LR
+    P1["Phase 1: MVP<br/>Data + MVO/MinVar/RP + Backtest"] --> P2["Phase 2: Quant Expansion<br/>Forecasting + Risk + HRP/BL/CVaR"]
+    P2 --> P3["Phase 3: Engine Maturity<br/>MLflow + Plugins + Reporting"]
+```
 
-**Goal:** end-to-end engine pipeline on historical data with swappable optimizers.
+## Phase 1 — MVP (Runnable Research Loop)
 
-- Data ingestion (CSV/Parquet) + validation + preprocessing.
-- Canonical price/return panels + data version manifest.
-- Optimizers: Mean-Variance, Minimum Variance, Risk Parity.
-- Historical backtesting (rebalance + transaction costs).
-- Performance metrics: return, vol, Sharpe, Sortino, Max Drawdown, Calmar, VaR/CVaR.
-- Basic strategy comparison (side-by-side metrics).
-- Local run records (config + metrics + artifacts) and basic matplotlib plots (equity/drawdown/allocation).
-- Contracts + registry pattern enforced from day one.
+**Goal:** End-to-end `src/engine/` pipeline on historical data with swappable optimizers.
 
-**Exit criteria:** a user can run two optimizer configs on the same dataset via library/CLI and compare metrics reproducibly.
+- [ ] Data ingestion (CSV/Parquet) + Pandera validation + SHA-256 manifests ([01-data-management.md](../04-modules/01-data-management.md)).
+- [ ] Optimizers: `mean_variance`, `min_variance`, `risk_parity` ([04-portfolio-optimization-engine.md](../04-modules/04-portfolio-optimization-engine.md)).
+- [ ] Historical backtesting (rebalance, `warm_up_window`, turnover costs) + canonical metrics ([05-strategy-evaluation.md](../04-modules/05-strategy-evaluation.md)).
+- [ ] Local run records (`./runs/`) + basic `matplotlib` plots + CLI (`portfoliolab`).
+
+**Exit criteria:** Run two optimizer configs on the same dataset via library/CLI and compare metrics reproducibly.
 
 ## Phase 2 — Quant Research Expansion
 
-**Goal:** pluggable forecasting and risk modeling, richer optimization.
+- [ ] Forecasting Engine: `arima`, `xgboost`, `sklearn`, `pytorch` ([02-forecasting-engine.md](../04-modules/02-forecasting-engine.md)).
+- [ ] Risk Modeling: `ewma`, `garch`, `dcc_garch`, `lstm_vol` ([03-risk-modeling-engine.md](../04-modules/03-risk-modeling-engine.md)).
+- [ ] Optimizers: `hrp`, `black_litterman`, `cvar_optimization` + sector/turnover constraints.
+- [ ] Optional embedded DuckDB analytics over Parquet + run tables.
 
-- Forecasting Engine: Historical Mean, ARIMA, XGBoost, scikit-learn, PyTorch models.
-- Risk Modeling: EWMA, GARCH, LSTM, Sample/ Ledoit-Wolf / DCC-GARCH.
-- Additional optimizers: HRP, Black-Litterman, CVaR optimization.
-- Advanced constraints (sector/group bounds, turnover).
-- Expanded benchmark and comparison tooling.
-- Optional embedded DuckDB analytics/query layer over Parquet and run/metric tables (not required).
+**Exit criteria:** Swap return/risk estimators independently and compare their impact on the same optimizer.
 
-**Exit criteria:** a user can swap return/risk estimators independently and compare their impact on the same optimizer.
+## Phase 3 — Engine Maturity & Tracking
 
-## Phase 3 — Engine maturity & tracking
-
-**Goal:** mature, reproducible local research engine with solid tracking and packaging.
-
-- MLflow integration (params/metrics/artifacts) with file store or SQLite backend.
-- Experiment comparison workflows via CLI/notebook/reports.
-- Model and dataset versioning integrated end-to-end.
-- Plugin-based registration for third-party implementations.
-- Reproducible experiment execution (pinned env + data).
-- Matplotlib reporting (allocation, equity, drawdown, risk contribution) and exportable artifacts.
-
-**Exit criteria:** experiments are discoverable, comparable, and reproducible through local CLI/notebook workflows and recorded run artifacts.
-
-## Cross-cutting (all phases)
-
-- Contract tests for every implementation.
-- No hardcoded assets/datasets/providers.
-- ADRs for contract/tech decisions.
-- Docs kept in sync with behavior.
+- [ ] MLflow integration (file store or SQLite backend) ([06-experiment-management.md](../04-modules/06-experiment-management.md)).
+- [ ] Side-by-side comparison workflows via CLI/notebook/Markdown reports.
+- [ ] Plugin-based third-party registration and full `matplotlib` reporting suite.
