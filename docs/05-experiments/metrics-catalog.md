@@ -44,3 +44,23 @@ $$
 $$
 \text{VaR}_\alpha = \inf\{x : P(L \le x) \ge \alpha\}, \qquad \text{CVaR}_\alpha = \mathbb{E}[L \mid L \ge \text{VaR}_\alpha]
 $$
+
+## 3. Risk-Adjusted Ratios
+
+$$
+\text{Sharpe} = \frac{R_{\text{ann}} - r_f}{\sigma_{\text{ann}}}, \qquad \text{Sortino} = \frac{R_{\text{ann}} - r_f}{\sigma_{\text{down}}}, \qquad \text{Calmar} = \frac{R_{\text{ann}}}{|\text{MDD}|}
+$$
+
+## 4. Portfolio Turnover & Transaction Cost
+
+At rebalance $t$ with drifted weights $w_t^-$ and target weights $w_t^+$:
+$$
+\tau_t = \sum_{i=1}^{N} |w_{i,t}^+ - w_{i,t}^-|, \qquad \text{Cost}_t = \tau_t \cdot \frac{\text{cost\_bps}}{10{,}000}
+$$
+
+## 5. Edge-Case & Comparison Rules
+
+> [!IMPORTANT]
+> When a denominator is zero ($\sigma_{\text{ann}} = 0$, $\sigma_{\text{down}} = 0$, or $\text{MDD} = 0$), return `NaN`/`None` with an explicit reason — **never coerce undefined ratios to `0.0`**.
+
+- Compare strategies only under identical `universe`, `date_range`, `frequency`, `rebalance_frequency`, and `cost` model.
