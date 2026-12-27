@@ -1,60 +1,55 @@
+---
+id: mod-01-data-management
+title: "Module 01 — Data Management"
+status: normative
+phase: phase-1
+target_src: src/engine/data/
+target_tests: tests/data/
+depends_on:
+  - docs/02-architecture/module-contracts.md
+  - docs/03-data-contracts/market-data-schema.md
+---
+
 # Module 01 — Data Management
 
-## Responsibility
+> [!NOTE]
+> **Role:** Ingest market data, validate with Pandera, align calendars, compute returns, and persist versioned panels.  
+> **Target Package:** `src/engine/data/` | **Test Suite:** `tests/data/`
 
-Ingest market data from multiple sources, validate it, preprocess it into canonical panels, and serve it to downstream modules.
+## 1. Scope & Boundaries
 
-## Contract (summary)
+- **Owns:** Ingestion adapters (CSV/Parquet/API), schema validation, missing-value & calendar alignment, return calculation, SHA-256 dataset manifests.
+- **Does NOT own:** Return forecasting, covariance/risk math, optimization, backtesting.
 
-- Input: `DataSourceConfig` + `UniverseSpec`.
-- Output: `PricePanel`, `ReturnPanel`, `ValidationReport`.
-- Full contract: [`../02-architecture/module-contracts.md`](../02-architecture/module-contracts.md#1-data-management-contract).
+## 2. Target Package Layout (`src/engine/data/`)
 
-## Sub-components
-
-| Component | Role |
-|---|---|
-| Ingestion adapters | Read CSV / Parquet / API into a raw frame |
-| Validator | Schema/range/duplication/gap checks (e.g., Pandera) |
-| Preprocessor | Alignment, missing-value policy, corporate-action/adjustment handling |
-| Return builder | Compute simple/log returns from price panel |
-| Dataset store | Persist canonical panels + manifest (data version) |
-
-## Planned implementations / adapters
-
-- CSV ingestion.
-- Parquet ingestion.
-- API ingestion (provider-specific adapters; e.g., yfinance/other — selected by config).
-- Validation: Pandera schemas.
-- Storage: local Parquet/CSV + manifest (default, source of truth). DuckDB optional for embedded SQL query/analytics over canonical panels (not required).
-
-## Configuration (example shape)
-
-```yaml
-data:
-  source:
-    type: csv            # csv | parquet | api
-    path: data/raw/prices.csv
-  universe:
-    asset_ids: [AAPL, MSFT, GOOG]
-  date_range:
-    start: 2018-01-01
-    end: 2024-12-31
-  frequency: daily
-  price_field: adj_close
-  return_type: simple    # simple | log
-  missing_policy: drop   # drop | ffill | raise
+```text
+src/engine/data/
+├── __init__.py
+├── registry.py          # Source loader registry (csv, parquet, api)
+├── loaders.py           # CSVLoader, ParquetLoader, API adapters
+├── validator.py         # Pandera PricePanel/ReturnPanel schemas & ValidationReport
+├── preprocessor.py      # Calendar alignment & missing-value policies
+├── returns.py           # Simple & log return builders
+└── store.py             # Parquet + JSON manifest persistence
 ```
 
-## Edge cases / rules
+## 3. Architecture & Internal Flow
 
-- Missing values: policy must be explicit and recorded; never silent forward-fill by default.
-- Calendar alignment: inner-join across assets by default; alternatives explicit.
-- Non-trading days / gaps: reported in `ValidationReport`.
-- Corporate actions: use adjusted prices by default; document when unadjusted.
-- Survivorship/look-ahead bias: warn/document when universe is selected with hindsight.
-- No hardcoded tickers or paths inside module logic.
+```mermaid
+flowchart LR
+    Raw["CSV / Parquet / API"] --> Loader["loaders.py"]
+    Loader --> Validator["validator.py (Pandera)"]
+    Validator --> Prep["preprocessor.py"]
+    Prep --> Ret["returns.py"]
+    Ret --> Store["store.py (Parquet + Manifest)"]
+```
 
-## Out of scope
+## 4. Public API & Contracts
 
-- Forecasting, risk estimation, optimization, backtesting.
+```python
+class DataManagementPipeline(Protocol):
+    def load_and_prepare(
+        self, source: DataSourceConfig, universe: UniverseSpec
+    ) -> tuple[PricePanel, ReturnPanel, ValidationReport]: ...
+```
