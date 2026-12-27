@@ -43,3 +43,36 @@ stateDiagram-v2
     Finalized --> [*]
     Failed --> [*]
 ```
+
+## 4. MLflow Mapping (Phase 3)
+
+| PortfolioLab Concept | MLflow Concept | Backend Note |
+|---|---|---|
+| Experiment Name | Experiment | File store or SQLite (never DuckDB) |
+| `RunRecord` | Run | Immutable once finalized |
+| `resolved_config` | Params & JSON Artifact | Secrets redacted |
+| `MetricsReport` | Metrics | Float scalars |
+| `data_version`, `git_sha` | Tags | Lineage tracking |
+
+## 5. Invariants & Error Taxonomy
+
+> [!IMPORTANT]
+> **Immutability & Security:** Finalized runs are read-only; re-runs create a new `run_id`. API keys/secrets must never be persisted in run records.
+
+- `compare(run_ids)` surfaces differences in `data_version`, `universe`, or `date_range` to prevent invalid apples-to-oranges comparisons.
+
+## 6. Configuration Schema
+
+```yaml
+experiment:
+  name: mvo-vs-risk-parity
+  tracking:
+    backend: local        # local | mlflow
+    uri: ./runs
+  tags: {phase: mvp}
+```
+
+## 7. Acceptance & Verification Tests
+
+- [ ] `test_local_store.py`: Persists `resolved_config.yaml`, `metrics.json`, and artifacts; rejects overwrite of finalized run.
+- [ ] `test_compare.py`: Flags `data_version` or `universe` mismatch across runs.
