@@ -47,3 +47,36 @@ class ReturnEstimatorProtocol(Protocol):
 | `arima` | Phase 2 | Per-asset ARIMA (`statsmodels`) |
 | `sklearn` / `xgboost` | Phase 2 | Tabular ML regressors |
 | `pytorch` | Phase 2 | Neural sequence models (MLP/LSTM) |
+
+## 4. Mathematical Specification
+
+For `historical_mean` over lookback window $W$ and annualization factor $N$:
+$$
+\hat{\mu}_i = \frac{1}{W} \sum_{k=t-W+1}^{t} r_{i,k}, \qquad \hat{\mu}_{i,\text{ann}} = \hat{\mu}_i \cdot N
+$$
+
+## 5. Invariants & Error Taxonomy
+
+> [!IMPORTANT]
+> **No Future Leakage:** Training window must end strictly at or before decision date $t$. Output `mu` must contain zero `NaN`/`inf` values.
+
+| Exception | Trigger |
+|---|---|
+| `InsufficientHistoryError` | `len(returns) < window` |
+| `ContractValidationError` | Invalid `horizon` format or `NaN` in output $\mu$ |
+
+## 6. Configuration Schema
+
+```yaml
+return_estimator:
+  name: historical_mean
+  horizon: 21D            # top-level field per ReturnEstimatorConfig
+  params:
+    window: 252
+    annualize: true
+```
+
+## 7. Acceptance & Verification Tests
+
+- [ ] `test_historical_mean.py`: Matches analytical mean & annualization on synthetic `ReturnPanel`.
+- [ ] `test_contracts.py`: Preserves `asset_ids` order, raises `InsufficientHistoryError` on short panels.
