@@ -68,3 +68,50 @@ classDiagram
 - **Alignment:** All vectors/matrices entering `04` must share identical `asset_ids` ordering.
 - **No side effects:** Compute modules (`02`–`05`) never write files or mutate global state.
 - **Metadata:** Every result carries `method`, `params` (resolved), and `generated_at` (UTC ISO-8601).
+
+---
+
+## 1. Data Management Contract (`src/engine/contracts/data.py`)
+
+```python
+class DataLoaderProtocol(Protocol):
+    name: str
+    def load(self, source: DataSourceConfig, universe: UniverseSpec) -> tuple[PricePanel, ReturnPanel, ValidationReport]: ...
+```
+
+- **Outputs:**
+  - `PricePanel`: `prices: pd.DataFrame` (index=`date`, cols=`asset_ids`, values > 0), `frequency`, `currency`, `data_version`.
+  - `ReturnPanel`: `returns: pd.DataFrame` aligned to `PricePanel`, `return_type: Literal["simple", "log"]`, `frequency`, `data_version`.
+  - `ValidationReport`: `passed: bool`, `issues: list[ValidationIssue]`.
+- **Invariants:** No duplicate `(date, asset_id)`, dates strictly ascending, finite prices `> 0`.
+
+---
+
+## 2. Forecasting Engine Contract (`src/engine/contracts/estimators.py`)
+
+```python
+class ReturnEstimatorProtocol(Protocol):
+    name: str
+    def estimate_returns(self, returns: ReturnPanel, config: ReturnEstimatorConfig) -> ExpectedReturnResult: ...
+```
+
+- **Config:** `ReturnEstimatorConfig(name: str, horizon: str, params: dict[str, Any])` — `horizon` is top-level (e.g., `"21D"`).
+- **Output (`ExpectedReturnResult`):** `asset_ids`, `mu` (`asset_id -> float`), `horizon`, optional `confidence`, `metadata`.
+- **Invariants:** `mu` matches requested `asset_ids` (or declares dropped assets explicitly); no `NaN`/`inf`.
+
+---
+
+## 3. Risk Modeling Engine Contract (`src/engine/contracts/estimators.py`)
+
+```python
+class CovarianceEstimatorProtocol(Protocol):
+    name: str
+    def estimate_covariance(self, returns: ReturnPanel, config: CovarianceEstimatorConfig) -> CovarianceResult: ...
+
+class TailRiskEstimatorProtocol(Protocol):
+    name: str
+    def estimate_tail_risk(self, returns: ReturnPanel | pd.Series, config: TailRiskConfig) -> TailRiskResult: ...
+```
+
+- **Covariance Output (`CovarianceResult`):** `asset_ids`, `cov` ($N \times N$ matrix), optional `volatility`, optional `correlation`, `frequency`, `annualized: bool`, `metadata`.
+- **Invariants:** $\Sigma$ is symmetric and positive semi-definite (PSD); if near-PSD projection is applied, `metadata["psd_adjusted"] = True`. No `NaN`/`inf`.
