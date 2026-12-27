@@ -1,63 +1,55 @@
+---
+id: arch-extension-guide
+title: "Extension Guide"
+status: normative
+phase: phase-1
+target_src: src/engine/pipeline/registry.py
+depends_on:
+  - docs/02-architecture/module-contracts.md
+---
+
 # Extension Guide
 
-How to add a new implementation without changing other modules.
+Adding a new implementation means: **implement the contract Protocol + register it + test it**. No edits to other modules' logic.
 
-## Core rule
+## Step-by-Step: Adding a Return Estimator
 
-Adding a new implementation means: **implement the contract + register it + test it**. No edits to other modules' logic.
+1. **Read the contract:** [`module-contracts.md#2-forecasting-engine-contract`](module-contracts.md#2-forecasting-engine-contract-srcenginecontractsestimatorspy) and [`02-forecasting-engine.md`](../04-modules/02-forecasting-engine.md).
+2. **Implement the `Protocol`:** Create `src/engine/forecasting/xgboost.py` implementing `ReturnEstimatorProtocol` (`name = "xgboost"`).
+3. **Validate parameters early:** Raise `ContractValidationError` on invalid window/hyperparameters.
+4. **Register in `src/engine/forecasting/registry.py`:**
 
-## Adding a new Return Estimator (example)
+```diff
+  FORECASTING_REGISTRY = {
+      "historical_mean": HistoricalMeanEstimator,
++     "xgboost": XGBoostReturnEstimator,
+  }
+```
 
-1. **Read the contract**: `02-architecture/module-contracts.md` (Return Estimator) and `04-modules/02-forecasting-engine.md`.
-2. **Implement the interface**:
-   - Create a new implementation (e.g., `forecasting/estimators/xgboost.py`).
-   - Accept `ReturnPanel` + `ReturnEstimatorConfig`; return `ExpectedReturnResult`.
-   - Expose `name = "xgboost"` (stable registry key).
-3. **Handle config/params**:
-   - Declare supported params and defaults.
-   - Validate params early; fail with a clear error.
-4. **Register**:
-   - Add to the forecasting estimator registry/factory (one-line registration).
-5. **Test in isolation**:
-   - Unit test with a synthetic `ReturnPanel` fixture (no network, no real vendor data).
-   - Assert contract invariants: correct `asset_ids`, no NaN/inf, horizon respected, metadata present.
-6. **Document**:
-   - Add the implementation to the "Implementations" list in `04-modules/02-forecasting-engine.md` (name, params, notes).
-7. **Wire via config** (no code change elsewhere):
-   ```yaml
-   return_estimator:
-     name: xgboost
-     params:
-       horizon: 21D
-       n_estimators: 200
-   ```
+5. **Write isolated unit tests:** Add `tests/forecasting/test_xgboost.py` using synthetic `ReturnPanel` fixtures (no network).
+6. **Document & wire via YAML** (with `horizon` at top-level of `return_estimator`):
 
-## Same pattern for other module roles
+```yaml
+return_estimator:
+  name: xgboost
+  horizon: 21D
+  params:
+    n_estimators: 200
+```
 
-| Role | Contract to implement | Registry |
+## Registry Mapping
+
+| Role | Contract (`src/engine/contracts/`) | Registry (`src/engine/`) |
 |---|---|---|
-| Return Estimator | `estimate_returns(...) -> ExpectedReturnResult` | forecasting registry |
-| Volatility/Covariance Estimator | `estimate_covariance(...) -> CovarianceResult` | risk registry |
-| Tail Risk Estimator | `estimate_tail_risk(...) -> TailRiskResult` | risk registry |
-| Optimizer | `optimize(...) -> OptimizationResult` | optimization registry |
-| Data Source | loader returning canonical panel + validation | data registry |
-| Metric | `compute(returns/curve, config) -> value/series` | evaluation metric registry |
+| Data Source | `DataLoaderProtocol` | `data/registry.py` |
+| Return Estimator | `ReturnEstimatorProtocol` | `forecasting/registry.py` |
+| Covariance Estimator | `CovarianceEstimatorProtocol` | `risk/registry.py` |
+| Tail Risk Estimator | `TailRiskEstimatorProtocol` | `risk/registry.py` |
+| Optimizer | `OptimizerProtocol` | `optimization/registry.py` |
+| Metric | `MetricProtocol` | `evaluation/registry.py` |
 
-## Checklist for any new implementation
+## When a Contract Must Change
 
-- [ ] Satisfies the role contract (inputs/outputs/invariants).
-- [ ] No hardcoded assets, datasets, providers, or paths.
-- [ ] Params declared with defaults; validated.
-- [ ] Deterministic given seed, or records seed/non-determinism.
-- [ ] Unit tests with synthetic fixtures (passes offline).
-- [ ] Registered under a unique stable name.
-- [ ] Documented in the module's doc file.
-- [ ] Does not modify other modules' logic.
-
-## When you must change a contract
-
-If a new capability cannot fit the existing contract:
-1. Write an ADR in `07-decisions/` (context, options, decision, consequences).
-2. Version/extend the contract in `02-architecture/module-contracts.md` (prefer backward-compatible extension).
+1. Write an ADR in `07-decisions/`.
+2. Update `02-architecture/module-contracts.md` and `02-architecture/traceability-matrix.md`.
 3. Update affected implementations and tests.
-4. Never silently change a contract in code only.
