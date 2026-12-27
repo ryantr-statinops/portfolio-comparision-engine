@@ -151,3 +151,31 @@ class EvaluatorProtocol(Protocol):
 - **BacktestConfig:** `start`, `end`, `rebalance_frequency`, `transaction_cost_bps`, `slippage_bps`, `benchmark`, `initial_capital`.
 - **Output (`EvaluationResult`):** `equity_curve`, `portfolio_returns`, `drawdown_curve`, `weights_history`, `metrics: MetricsReport`, `benchmark_metrics`, `metadata`.
 - **Invariants:** Strictly no look-ahead (`slice <= t`); `data.start` must accommodate `warm_up_window` prior to `backtest.start`.
+
+---
+
+## 6. Experiment Management Contract (`src/engine/contracts/experiments.py`)
+
+```python
+class ExperimentTrackerProtocol(Protocol):
+    def record(self, run: ExperimentRun) -> RunRecord: ...
+    def compare(self, run_ids: list[str]) -> ComparisonReport: ...
+```
+
+- **Input (`ExperimentRun`):** `experiment_name`, `run_id`, `resolved_config`, `data_version`, `code_version` (git SHA), `seed`, `metrics`, `artifacts`, `status`, `started_at`, `finished_at`.
+- **Invariants:** Finalized `RunRecord` is immutable; re-runs generate a new `run_id`.
+
+---
+
+## 7. Error Taxonomy (`src/engine/contracts/errors.py`)
+
+All boundary failures raise typed subclasses of `EngineError` instead of propagating silent `NaN`s:
+
+| Exception Class | Raised By | Meaning |
+|---|---|---|
+| `EngineError` | Any module | Base exception for all engine errors |
+| `ContractValidationError` | `01`–`06`, `config` | Schema violation, `NaN`/`inf`, misaligned `asset_ids` |
+| `DataIngestionError` | `01` | Unreadable source, missing columns, non-positive prices |
+| `InsufficientHistoryError` | `02`, `03`, `05` | Window shorter than required `min_periods` / `warm_up_window` |
+| `InfeasibleOptimizationError` | `04` (optional strict mode) | Constraints cannot be satisfied (default returns `solver_status="infeasible"`) |
+| `RegistryLookupError` | `pipeline/registry` | Unknown estimator/optimizer key in config |
