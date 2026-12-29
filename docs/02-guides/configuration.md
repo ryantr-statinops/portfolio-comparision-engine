@@ -5,7 +5,7 @@ status: normative
 phase: phase-1
 target_src: src/engine/config/
 depends_on:
-  - docs/05-experiments/experiment-spec.md
+  - docs/03-reference/experiment-spec.md
 ---
 
 # Configuration
@@ -40,4 +40,4 @@ components:
 > [!WARNING]
 > Never store API keys or credentials in YAML configs or `RunRecord`s. Reference environment variables (e.g., `${DATA_API_KEY}`) and keep `.env` gitignored.
 
-See [`experiment-spec.md`](../05-experiments/experiment-spec.md) for the complete YAML schema.
+See [`experiment-spec.md`](../03-reference/experiment-spec.md) for the complete YAML schema.

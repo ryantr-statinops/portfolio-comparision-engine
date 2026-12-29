@@ -29,6 +29,6 @@ Notebooks (`notebooks/`) are for exploration only; reusable logic belongs in `sr
    - Set deterministic seeds (`random`, `numpy`, `torch`) from `training.seed` (`42`).
 3. **Evaluate Net of Costs:**
    - Always benchmark against `A0` (OLS/Ridge) and `A1` (MLP) on identical purged walk-forward folds.
-   - Report Total/Annualized Return, Volatility, Sharpe, Sortino, Max Drawdown, Calmar, VaR/CVaR, and Turnover (`docs/05-experiments/metrics-catalog.md`).
+   - Report Total/Annualized Return, Volatility, Sharpe, Sortino, Max Drawdown, Calmar, VaR/CVaR, and Turnover (`docs/03-reference/metrics-catalog.md`).
 4. **Second-Order Differentiability:**
    - Use smooth activations (`GELU` in `configs/model.yaml`) and `create_graph=True` when extracting Hessian/2nd-order interactions in `discovery.py`.

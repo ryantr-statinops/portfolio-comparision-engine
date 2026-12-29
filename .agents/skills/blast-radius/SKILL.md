@@ -12,7 +12,7 @@ Reading a diff shows what changed; blast-radius analysis shows what else in the 
 
 1. **Read the Change:** Spot subtle shifts—changed defaults in `configs/*.yaml`, renamed columns in `data/loader.py`, altered tensor shapes `# [B, N, K]` in `models/`, or modified split parameters (`purge_days`, `embargo_days`).
 2. **Find the Safety Invariant:** Identify the concrete reason the change is safe (e.g., "only `technical.py` reads `momentum_12_1`", "`test_configs.py` validates this key").
-3. **Trace Downstream Consumers Across the DAG (`docs/02-architecture/system-architecture.md` & `docs/02-architecture/traceability-matrix.md`):**
+3. **Trace Downstream Consumers Across the DAG (`docs/01-concepts/architecture.md` & `docs/03-reference/traceability-matrix.md`):**
    - `configs/*.yaml` -> `tests/test_configs.py`, `data/`, `factors/`, `models/`, `backtest/`
    - `data/` schemas & splits -> `factors/`, `data/dataset.py`, `tests/`
    - `models/` signatures & masks -> `engine/discovery.py`, `engine/ranking.py`, `train.py`

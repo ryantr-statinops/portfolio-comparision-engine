@@ -6,8 +6,8 @@ phase: phase-1
 target_src: src/engine/experiments/
 target_tests: tests/experiments/
 depends_on:
-  - docs/02-architecture/module-contracts.md
-  - docs/05-experiments/reproducibility.md
+  - docs/03-reference/module-contracts.md
+  - docs/01-concepts/reproducibility.md
 ---
 
 # Module 06 — Experiment Management

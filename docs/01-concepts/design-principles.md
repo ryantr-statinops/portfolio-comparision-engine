@@ -57,7 +57,7 @@ $$
 
 ## Enforcement Checklist (PR / Code Review)
 
-- [ ] Implements a documented `Protocol` and DTO from [module-contracts.md](../02-architecture/module-contracts.md).
+- [ ] Implements a documented `Protocol` and DTO from [module-contracts.md](../03-reference/module-contracts.md).
 - [ ] Zero hardcoded assets, datasets, providers, or algorithm names.
 - [ ] All parameters explicit, schema-validated, and serialized into resolved config.
 - [ ] Deterministic given `seed`, or explicitly documents non-determinism.

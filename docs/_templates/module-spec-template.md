@@ -6,7 +6,7 @@ phase: phase-1 | phase-2 | phase-3
 target_src: src/engine/<package>/
 target_tests: tests/<package>/
 depends_on:
-  - docs/02-architecture/module-contracts.md
+  - docs/03-reference/module-contracts.md
 ---
 
 # Module XX — <Module Name>

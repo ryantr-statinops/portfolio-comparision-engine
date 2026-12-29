@@ -5,8 +5,8 @@ status: normative
 phase: phase-1
 target_src: src/engine/contracts/
 depends_on:
-  - docs/01-overview/design-principles.md
-  - docs/03-data-contracts/market-data-schema.md
+  - docs/01-concepts/design-principles.md
+  - docs/03-reference/data/market-data-schema.md
 ---
 
 # Module Contracts

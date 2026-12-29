@@ -5,8 +5,8 @@ status: normative
 phase: phase-1
 target_src: src/engine/experiments/
 depends_on:
-  - docs/01-overview/design-principles.md
-  - docs/03-data-contracts/dataset-versioning.md
+  - docs/01-concepts/design-principles.md
+  - docs/03-reference/data/dataset-versioning.md
 ---
 
 # Reproducibility

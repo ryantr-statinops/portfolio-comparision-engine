@@ -5,7 +5,7 @@ status: normative
 phase: phase-1
 target_src: src/engine/evaluation/metrics.py
 depends_on:
-  - docs/03-data-contracts/market-data-schema.md
+  - docs/03-reference/data/market-data-schema.md
 ---
 
 # Metrics Catalog

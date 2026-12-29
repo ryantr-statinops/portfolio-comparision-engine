@@ -7,7 +7,7 @@ description: Diagnosis loop for hard bugs and performance regressions. Use when 
 
 A discipline for hard bugs. Skip phases only when explicitly justified.
 
-When exploring the codebase, read `docs/01-overview/glossary.md` (if it exists) to get a clear mental model of the relevant modules, and check ADRs in `docs/07-decisions/` in the area you're touching.
+When exploring the codebase, read `docs/03-reference/glossary.md` (if it exists) to get a clear mental model of the relevant modules, and check ADRs in `docs/04-decisions/` in the area you're touching.
 
 ## Redact
 
