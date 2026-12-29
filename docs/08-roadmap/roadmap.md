@@ -18,6 +18,8 @@ flowchart LR
 
 ## Phase 1 — MVP (Runnable Research Loop)
 
+Execution plan: [phase-1-mvp.md](phase-1-mvp.md)
+
 **Goal:** End-to-end `src/engine/` pipeline on historical data with swappable optimizers.
 
 - [ ] Data ingestion (CSV/Parquet) + Pandera validation + SHA-256 manifests ([01-data-management.md](../04-modules/01-data-management.md)).
@@ -29,6 +31,8 @@ flowchart LR
 
 ## Phase 2 — Quant Research Expansion
 
+Execution plan: [phase-2-quant-expansion.md](phase-2-quant-expansion.md)
+
 - [ ] Forecasting Engine: `arima`, `xgboost`, `sklearn`, `pytorch` ([02-forecasting-engine.md](../04-modules/02-forecasting-engine.md)).
 - [ ] Risk Modeling: `ewma`, `garch`, `dcc_garch`, `lstm_vol` ([03-risk-modeling-engine.md](../04-modules/03-risk-modeling-engine.md)).
 - [ ] Optimizers: `hrp`, `black_litterman`, `cvar_optimization` + sector/turnover constraints.
@@ -37,6 +41,8 @@ flowchart LR
 **Exit criteria:** Swap return/risk estimators independently and compare their impact on the same optimizer.
 
 ## Phase 3 — Engine Maturity & Tracking
+
+Execution plan: [phase-3-engine-maturity.md](phase-3-engine-maturity.md)
 
 - [ ] MLflow integration (file store or SQLite backend) ([06-experiment-management.md](../04-modules/06-experiment-management.md)).
 - [ ] Side-by-side comparison workflows via CLI/notebook/Markdown reports.
