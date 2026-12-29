@@ -30,7 +30,7 @@ src/engine/evaluation/
 ├── costs.py             # Turnover & bps cost/slippage model
 ├── metrics.py           # Canonical metrics implementation
 ├── benchmark.py         # Equal-weight / buy-and-hold benchmark runner
-└── report.py            # Side-by-side comparison DataFrame/Markdown builder
+└── report.py            # Phase 1: basic comparison DataFrame; Phase 3: full Markdown/reporting suite
 ```
 
 ## 3. Backtest Rebalance Sequence
