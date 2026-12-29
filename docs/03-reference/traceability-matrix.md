@@ -37,9 +37,9 @@ This matrix maintains a 1-to-1 link between normative documentation, Python inte
 
 | Module Spec | Phase | Target Package (`src/engine/`) | Target Tests (`tests/`) |
 |---|---|---|---|
-| [01-data-management.md](modules/01-data-management.md) | Phase 1 | `src/engine/data/{loaders,validator,preprocessor,returns,store}.py` | `tests/data/test_{loaders,validator,returns,store}.py` |
+| [01-data-management.md](modules/01-data-management.md) | Phase 1 | `src/engine/data/{loaders,validator,preprocessor,returns,store,registry}.py` | `tests/data/test_{loaders,validator,returns,store}.py` |
 | [02-forecasting-engine.md](modules/02-forecasting-engine.md) | Phase 1–2 | `src/engine/forecasting/{base,registry,historical_mean,...}.py` | `tests/forecasting/test_{historical_mean,contracts}.py` |
 | [03-risk-modeling-engine.md](modules/03-risk-modeling-engine.md) | Phase 1–2 | `src/engine/risk/{base,registry,sample,ledoit_wolf,ewma,tail}.py` | `tests/risk/test_{covariance,tail,psd}.py` |
-| [04-portfolio-optimization-engine.md](modules/04-portfolio-optimization-engine.md) | Phase 1–2 | `src/engine/optimization/{base,registry,mvo,min_var,risk_parity,...}.py` | `tests/optimization/test_{mvo,min_var,risk_parity,infeasible}.py` |
+| [04-portfolio-optimization-engine.md](modules/04-portfolio-optimization-engine.md) | Phase 1–2 | `src/engine/optimization/{base,registry,mean_variance,min_variance,risk_parity,...}.py` | `tests/optimization/test_{mvo,min_var,risk_parity,infeasible}.py` |
 | [05-strategy-evaluation.md](modules/05-strategy-evaluation.md) | Phase 1 | `src/engine/evaluation/{backtest,costs,metrics,benchmark,report}.py` | `tests/evaluation/test_{backtest,no_lookahead,metrics_golden}.py` |
-| [06-experiment-management.md](modules/06-experiment-management.md) | Phase 1–3 | `src/engine/experiments/{local_store,mlflow_store,compare}.py` | `tests/experiments/test_{local_store,compare,reproducibility}.py` |
+| [06-experiment-management.md](modules/06-experiment-management.md) | Phase 1–3 | `src/engine/experiments/{base,local_store,mlflow_store,compare}.py` | `tests/experiments/test_{local_store,compare,reproducibility}.py` |

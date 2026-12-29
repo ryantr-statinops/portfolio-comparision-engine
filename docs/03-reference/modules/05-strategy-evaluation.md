@@ -48,7 +48,7 @@ sequenceDiagram
         Est-->>BT: mu_t, Sigma_t
         BT->>Opt: optimize(mu_t, Sigma_t, w_prev)
         Opt-->>BT: w_target
-        BT->>Cost: Apply turnover_bps * sum(|w_target - w_drifted|)
+        BT->>Cost: Apply (cost_bps + slippage_bps) / 1e4 * sum(|w_target - w_drifted|)
     end
 ```
 
@@ -59,9 +59,9 @@ $$
 \tau_t = \sum_{i=1}^{N} \left|w_{i,t}^+ - w_{i,t}^-\right|, \qquad \text{Cost}_t = \tau_t \cdot \frac{\text{cost\_bps} + \text{slippage\_bps}}{10{,}000}
 $$
 
-Net portfolio return at period $t$:
+Net portfolio return earned over $(t, t+1]$ by weights set at $t$ (no look-ahead):
 $$
-R_{p,t} = \left(\sum_{i=1}^{N} w_{i,t}^+ r_{i,t}\right) - \text{Cost}_t
+R_{p,t+1} = \left(\sum_{i=1}^{N} w_{i,t}^+ r_{i,t+1}\right) - \text{Cost}_t
 $$
 
 ## 5. Invariants & Error Taxonomy

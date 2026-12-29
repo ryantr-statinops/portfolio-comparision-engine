@@ -86,5 +86,5 @@ data:
 ## 8. Acceptance & Verification Tests
 
 - [ ] `test_loaders.py`: Loads synthetic CSV/Parquet into canonical `PricePanel`.
-- [ ] `test_validator.py`: Rejects duplicate dates and non-positive prices with `DataIngestionError`.
+- [ ] `test_validator.py`: Rejects duplicate dates with `ContractValidationError` and non-positive prices with `DataIngestionError`.
 - [ ] `test_returns.py`: Matches golden simple & log return values; `data_version` deterministic.
