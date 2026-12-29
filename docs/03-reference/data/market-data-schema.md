@@ -5,7 +5,7 @@ status: normative
 phase: phase-1
 target_src: src/engine/contracts/data.py
 depends_on:
-  - docs/01-overview/glossary.md
+  - docs/03-reference/glossary.md
 ---
 
 # Market Data Schema

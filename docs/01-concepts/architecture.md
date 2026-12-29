@@ -5,14 +5,14 @@ status: normative
 phase: phase-1
 target_src: src/engine/
 depends_on:
-  - docs/01-overview/design-principles.md
+  - docs/01-concepts/design-principles.md
 ---
 
 # System Architecture
 
 ## Overview
 
-PortfolioLab is an **in-process Python research engine** (`src/engine/`) organized as a linear-but-configurable pipeline of independent modules. Each module adheres to a stable contract in [`module-contracts.md`](module-contracts.md); concrete implementations are resolved at runtime via configuration and registry.
+PortfolioLab is an **in-process Python research engine** (`src/engine/`) organized as a linear-but-configurable pipeline of independent modules. Each module adheres to a stable contract in [`module-contracts.md`](../03-reference/module-contracts.md); concrete implementations are resolved at runtime via configuration and registry.
 
 ## Container View (C4 Level 2)
 

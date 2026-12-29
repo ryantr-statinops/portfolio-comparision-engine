@@ -18,7 +18,7 @@ target_src: src/engine/
 | 3.0 | Tracking interface | `Tracker` protocol; local `./runs/` becomes one backend | Phase 1/2 behaviour unchanged |
 | 3.1 | MLflow backend | File store or SQLite (per ADR-0003); logs params, metrics, artifacts, manifest hash | Run appears in MLflow with matching metrics |
 | 3.2 | Comparison workflows | `portfoliolab compare` over many runs; Markdown report; notebook example | Report reproducible from run IDs |
-| 3.3 | Plugin registration | Entry-point group for optimizers/forecasters/risk models (per `extension-guide.md`) | Dummy external package registers and runs |
+| 3.3 | Plugin registration | Entry-point group for optimizers/forecasters/risk models (per `extending-the-engine.md`) | Dummy external package registers and runs |
 | 3.4 | Reporting suite | Full matplotlib set: equity, drawdown, rolling metrics, weights, turnover, attribution | Plots generated headlessly in CI |
 | 3.5 | Hardening | Docs, versioned config schema, release tag | Fresh-clone quickstart works |
 

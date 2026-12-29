@@ -5,21 +5,21 @@ status: normative
 phase: phase-1
 target_src: src/engine/
 depends_on:
-  - docs/02-architecture/module-contracts.md
-  - docs/02-architecture/traceability-matrix.md
+  - docs/03-reference/module-contracts.md
+  - docs/03-reference/traceability-matrix.md
 ---
 
 # Development Guide
 
 ## Principles for Contributors
 
-- Follow the four design principles in [design-principles.md](../01-overview/design-principles.md).
-- **SDD workflow:** Update contracts (`module-contracts.md`, `traceability-matrix.md`) and write an ADR (`07-decisions/`) *before* changing module boundaries in `src/engine/`.
+- Follow the four design principles in [design-principles.md](../01-concepts/design-principles.md).
+- **SDD workflow:** Update contracts (`module-contracts.md`, `traceability-matrix.md`) and write an ADR (`04-decisions/`) *before* changing module boundaries in `src/engine/`.
 - Never hardcode tickers, datasets, providers, or algorithm choices.
 
 ## Project Conventions (`src/engine/`)
 
-- **Layout:** `src/engine/` package + `tests/` suite (mapped in [traceability-matrix.md](../02-architecture/traceability-matrix.md)).
+- **Layout:** `src/engine/` package + `tests/` suite (mapped in [traceability-matrix.md](../03-reference/traceability-matrix.md)).
 - **Python & Packaging:** Python `>= 3.11`, managed via `uv` (`uv.lock`).
 - **Config & Validation:** Pydantic models (`extra="forbid"`) + Pandera data schemas.
 - **Quality & Testing:** `pytest` (offline synthetic fixtures only), `ruff` (lint/format), and `mypy` / `pyright` (strict typing).

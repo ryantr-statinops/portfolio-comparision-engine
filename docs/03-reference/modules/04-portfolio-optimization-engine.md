@@ -6,7 +6,7 @@ phase: phase-1
 target_src: src/engine/optimization/
 target_tests: tests/optimization/
 depends_on:
-  - docs/02-architecture/module-contracts.md
+  - docs/03-reference/module-contracts.md
 ---
 
 # Module 04 — Portfolio Optimization Engine

@@ -6,7 +6,7 @@ phase: phase-1
 target_src: src/engine/risk/
 target_tests: tests/risk/
 depends_on:
-  - docs/02-architecture/module-contracts.md
+  - docs/03-reference/module-contracts.md
 ---
 
 # Module 03 — Risk Modeling Engine

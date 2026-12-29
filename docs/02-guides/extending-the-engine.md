@@ -5,7 +5,7 @@ status: normative
 phase: phase-1
 target_src: src/engine/pipeline/registry.py
 depends_on:
-  - docs/02-architecture/module-contracts.md
+  - docs/03-reference/module-contracts.md
 ---
 
 # Extension Guide
@@ -14,7 +14,7 @@ Adding a new implementation means: **implement the contract Protocol + register 
 
 ## Step-by-Step: Adding a Return Estimator
 
-1. **Read the contract:** [`module-contracts.md#2-forecasting-engine-contract`](module-contracts.md#2-forecasting-engine-contract-srcenginecontractsestimatorspy) and [`02-forecasting-engine.md`](../04-modules/02-forecasting-engine.md).
+1. **Read the contract:** [`module-contracts.md#2-forecasting-engine-contract`](../03-reference/module-contracts.md#2-forecasting-engine-contract-srcenginecontractsestimatorspy) and [`02-forecasting-engine.md`](../03-reference/modules/02-forecasting-engine.md).
 2. **Implement the `Protocol`:** Create `src/engine/forecasting/xgboost.py` implementing `ReturnEstimatorProtocol` (`name = "xgboost"`).
 3. **Validate parameters early:** Raise `ContractValidationError` on invalid window/hyperparameters.
 4. **Register in `src/engine/forecasting/registry.py`:**
@@ -50,6 +50,6 @@ return_estimator:
 
 ## When a Contract Must Change
 
-1. Write an ADR in `07-decisions/`.
-2. Update `02-architecture/module-contracts.md` and `02-architecture/traceability-matrix.md`.
+1. Write an ADR in `04-decisions/`.
+2. Update `03-reference/module-contracts.md` and `03-reference/traceability-matrix.md`.
 3. Update affected implementations and tests.

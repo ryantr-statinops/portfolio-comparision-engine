@@ -10,7 +10,7 @@ We need a consistent way to record architecture decisions so future contributors
 
 ## Decision
 
-Use lightweight Architecture Decision Records in `docs/07-decisions/`, one file per decision, following this template.
+Use lightweight Architecture Decision Records in `docs/04-decisions/`, one file per decision, following this template.
 
 ## Template (copy for new ADRs)
 

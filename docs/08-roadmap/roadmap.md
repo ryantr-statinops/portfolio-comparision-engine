@@ -22,9 +22,9 @@ Execution plan: [phase-1-mvp.md](phase-1-mvp.md)
 
 **Goal:** End-to-end `src/engine/` pipeline on historical data with swappable optimizers.
 
-- [ ] Data ingestion (CSV/Parquet) + Pandera validation + SHA-256 manifests ([01-data-management.md](../04-modules/01-data-management.md)).
-- [ ] Optimizers: `mean_variance`, `min_variance`, `risk_parity` ([04-portfolio-optimization-engine.md](../04-modules/04-portfolio-optimization-engine.md)).
-- [ ] Historical backtesting (rebalance, `warm_up_window`, turnover costs) + canonical metrics ([05-strategy-evaluation.md](../04-modules/05-strategy-evaluation.md)).
+- [ ] Data ingestion (CSV/Parquet) + Pandera validation + SHA-256 manifests ([01-data-management.md](../03-reference/modules/01-data-management.md)).
+- [ ] Optimizers: `mean_variance`, `min_variance`, `risk_parity` ([04-portfolio-optimization-engine.md](../03-reference/modules/04-portfolio-optimization-engine.md)).
+- [ ] Historical backtesting (rebalance, `warm_up_window`, turnover costs) + canonical metrics ([05-strategy-evaluation.md](../03-reference/modules/05-strategy-evaluation.md)).
 - [ ] Local run records (`./runs/`) + basic `matplotlib` plots + CLI (`portfoliolab`).
 
 **Exit criteria:** Run two optimizer configs on the same dataset via library/CLI and compare metrics reproducibly.
@@ -33,8 +33,8 @@ Execution plan: [phase-1-mvp.md](phase-1-mvp.md)
 
 Execution plan: [phase-2-quant-expansion.md](phase-2-quant-expansion.md)
 
-- [ ] Forecasting Engine: `arima`, `xgboost`, `sklearn`, `pytorch` ([02-forecasting-engine.md](../04-modules/02-forecasting-engine.md)).
-- [ ] Risk Modeling: `ewma`, `garch`, `dcc_garch`, `lstm_vol` ([03-risk-modeling-engine.md](../04-modules/03-risk-modeling-engine.md)).
+- [ ] Forecasting Engine: `arima`, `xgboost`, `sklearn`, `pytorch` ([02-forecasting-engine.md](../03-reference/modules/02-forecasting-engine.md)).
+- [ ] Risk Modeling: `ewma`, `garch`, `dcc_garch`, `lstm_vol` ([03-risk-modeling-engine.md](../03-reference/modules/03-risk-modeling-engine.md)).
 - [ ] Optimizers: `hrp`, `black_litterman`, `cvar_optimization` + sector/turnover constraints.
 - [ ] Optional embedded DuckDB analytics over Parquet + run tables.
 
@@ -44,6 +44,6 @@ Execution plan: [phase-2-quant-expansion.md](phase-2-quant-expansion.md)
 
 Execution plan: [phase-3-engine-maturity.md](phase-3-engine-maturity.md)
 
-- [ ] MLflow integration (file store or SQLite backend) ([06-experiment-management.md](../04-modules/06-experiment-management.md)).
+- [ ] MLflow integration (file store or SQLite backend) ([06-experiment-management.md](../03-reference/modules/06-experiment-management.md)).
 - [ ] Side-by-side comparison workflows via CLI/notebook/Markdown reports.
 - [ ] Plugin-based third-party registration and full `matplotlib` reporting suite.

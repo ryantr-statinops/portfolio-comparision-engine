@@ -6,8 +6,8 @@ phase: phase-1
 target_src: src/engine/evaluation/
 target_tests: tests/evaluation/
 depends_on:
-  - docs/02-architecture/module-contracts.md
-  - docs/05-experiments/metrics-catalog.md
+  - docs/03-reference/module-contracts.md
+  - docs/03-reference/metrics-catalog.md
 ---
 
 # Module 05 — Strategy Evaluation

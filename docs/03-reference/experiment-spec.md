@@ -5,7 +5,7 @@ status: normative
 phase: phase-1
 target_src: src/engine/config/schema.py
 depends_on:
-  - docs/02-architecture/module-contracts.md
+  - docs/03-reference/module-contracts.md
 ---
 
 # Experiment Spec

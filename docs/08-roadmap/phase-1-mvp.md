@@ -20,7 +20,7 @@ target_src: src/engine/
 | # | Milestone | Deliverables | Done when |
 |---|---|---|---|
 | 1.0 | Scaffold | `pyproject.toml` (pandas, numpy, scipy, cvxpy, pandera, pyyaml, matplotlib, typer/argparse, pytest, ruff, mypy), `src/engine/` package, `tests/`, CI workflow | `pytest` and `ruff` pass on empty skeleton |
-| 1.1 | Core contracts | Registry (ADR-0002), config loader (YAML), error taxonomy, shared types per `02-architecture/module-contracts.md` | Registry register/lookup tests pass |
+| 1.1 | Core contracts | Registry (ADR-0002), config loader (YAML), error taxonomy, shared types per `03-reference/module-contracts.md` | Registry register/lookup tests pass |
 | 1.2 | Data (`engine/data/`) | CSV/Parquet loaders, Pandera schema (`market-data-schema.md`), SHA-256 manifest (`dataset-versioning.md`), invariant errors | Spec §8 acceptance tests pass; same file → same hash |
 | 1.3 | Optimizers (`engine/optimization/`) | `min_variance`, `mean_variance`, `risk_parity` behind one interface; long-only/budget constraints | Weights sum to 1, ≥0; known-solution unit tests; infeasible → typed error |
 | 1.4 | Backtest (`engine/evaluation/`) | Rebalance loop, `warm_up_window`, no look-ahead, turnover cost | Look-ahead test and cost test pass |

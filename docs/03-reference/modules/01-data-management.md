@@ -6,8 +6,8 @@ phase: phase-1
 target_src: src/engine/data/
 target_tests: tests/data/
 depends_on:
-  - docs/02-architecture/module-contracts.md
-  - docs/03-data-contracts/market-data-schema.md
+  - docs/03-reference/module-contracts.md
+  - docs/03-reference/data/market-data-schema.md
 ---
 
 # Module 01 — Data Management

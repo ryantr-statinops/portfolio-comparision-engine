@@ -6,7 +6,7 @@ phase: phase-1
 target_src: src/engine/forecasting/
 target_tests: tests/forecasting/
 depends_on:
-  - docs/02-architecture/module-contracts.md
+  - docs/03-reference/module-contracts.md
 ---
 
 # Module 02 — Forecasting Engine

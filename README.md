@@ -77,13 +77,12 @@ Implementations are swappable behind stable contracts — changing one must not 
 └── docs/                       # Source of truth (SDD specs & contracts -> src/engine/)
     ├── README.md               # Docs hub, Diátaxis reading paths & status matrix
     ├── _templates/             # SDD module spec template & GFM conventions
-    ├── 01-overview/            # Vision (C4Context), design principles, glossary
-    ├── 02-architecture/        # System design (C4Container), data flow, contracts, traceability matrix
-    ├── 03-data-contracts/      # Market data schema (LaTeX) & dataset versioning (ER diagram)
-    ├── 04-modules/             # Per-module SDD specs (01-06 -> src/engine/*)
-    ├── 05-experiments/         # Experiment YAML spec, reproducibility, LaTeX metrics catalog
-    ├── 06-guides/              # Getting started, configuration, development guide
-    ├── 07-decisions/           # Architecture Decision Records (ADRs 0001-0003)
+    ├── 01-concepts/            # Vision, design principles, architecture & data flow, reproducibility
+    ├── 02-guides/              # Getting started, configuration, extending the engine, development
+    ├── 03-reference/           # Module contracts, experiment spec, metrics, glossary, traceability
+    │   ├── data/               # Market data schema & dataset versioning
+    │   └── modules/            # Per-module SDD specs (01-06 -> src/engine/*)
+    ├── 04-decisions/           # Architecture Decision Records (ADRs 0001-0003)
     └── 08-roadmap/             # Phased delivery plan
 ```
 
@@ -91,13 +90,13 @@ Implementations are swappable behind stable contracts — changing one must not 
 
 Start at [`docs/README.md`](docs/README.md). Key references:
 
-- [Vision & scope](docs/01-overview/vision-and-scope.md)
-- [Design principles](docs/01-overview/design-principles.md)
-- [Module contracts (normative)](docs/02-architecture/module-contracts.md)
-- [Traceability matrix (`docs/` ↔ `src/engine/`)](docs/02-architecture/traceability-matrix.md)
-- [Market data schema](docs/03-data-contracts/market-data-schema.md)
-- [Experiment spec](docs/05-experiments/experiment-spec.md)
-- [Metrics catalog](docs/05-experiments/metrics-catalog.md)
+- [Vision & scope](docs/01-concepts/vision-and-scope.md)
+- [Design principles](docs/01-concepts/design-principles.md)
+- [Module contracts (normative)](docs/03-reference/module-contracts.md)
+- [Traceability matrix (`docs/` ↔ `src/engine/`)](docs/03-reference/traceability-matrix.md)
+- [Market data schema](docs/03-reference/data/market-data-schema.md)
+- [Experiment spec](docs/03-reference/experiment-spec.md)
+- [Metrics catalog](docs/03-reference/metrics-catalog.md)
 - [Roadmap](docs/08-roadmap/roadmap.md)
 
 ## Roadmap
