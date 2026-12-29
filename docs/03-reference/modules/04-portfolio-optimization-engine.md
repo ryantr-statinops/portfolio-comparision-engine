@@ -26,7 +26,6 @@ depends_on:
 src/engine/optimization/
 ├── __init__.py
 ├── base.py              # Input validator (requires_mu / requires_cov) & tolerance checks
-├── registry.py          # Name-to-optimizer registry
 ├── mean_variance.py     # Phase 1: MVO (max_sharpe, min_vol, target_return)
 ├── min_variance.py      # Phase 1: Global minimum variance
 ├── risk_parity.py       # Phase 1: Equal risk contribution

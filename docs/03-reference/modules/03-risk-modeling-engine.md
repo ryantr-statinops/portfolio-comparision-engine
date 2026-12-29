@@ -26,7 +26,6 @@ depends_on:
 src/engine/risk/
 ├── __init__.py
 ├── base.py              # PSD validation & near-PSD projection helpers
-├── registry.py          # Covariance & tail-risk registries
 ├── sample.py            # Phase 1: Sample covariance
 ├── ledoit_wolf.py       # Phase 1–2: Ledoit-Wolf shrinkage covariance
 ├── ewma.py              # Phase 2: Exponentially weighted covariance

@@ -19,7 +19,7 @@ PortfolioLab needs to support library usage, CLI execution, and Jupyter notebook
 ## Decision
 
 1. Run the entire pipeline **in-process** inside Python under `src/engine/` (CLI entrypoint `portfoliolab`), returning DataFrames, `EvaluationResult`, and `matplotlib` artifacts.
-2. Enforce **Protocol-based contracts** in `src/engine/contracts/` and resolve concrete implementations via **string-keyed registries** in `src/engine/<module>/registry.py`.
+2. Enforce **Protocol-based contracts** in `src/engine/contracts/` and resolve concrete implementations via a **central string-keyed registry** in `src/engine/pipeline/registry.py`.
 3. Place `horizon` at the top level of `return_estimator` config (`return_estimator.horizon`) rather than inside `params`.
 
 ## Alternatives Considered

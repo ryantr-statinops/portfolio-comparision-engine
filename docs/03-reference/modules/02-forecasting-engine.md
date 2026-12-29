@@ -26,7 +26,6 @@ depends_on:
 src/engine/forecasting/
 ├── __init__.py
 ├── base.py              # BaseReturnEstimator & universe/NaN guards
-├── registry.py          # Name-to-estimator registry
 ├── historical_mean.py   # Phase 1 baseline estimator
 └── ml/                  # Phase 2+ (arima, sklearn, xgboost, pytorch)
 ```

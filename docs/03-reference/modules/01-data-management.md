@@ -26,7 +26,6 @@ depends_on:
 ```text
 src/engine/data/
 ├── __init__.py
-├── registry.py          # Source loader registry (csv, parquet, api)
 ├── loaders.py           # CSVLoader, ParquetLoader, API adapters
 ├── validator.py         # Pandera PricePanel/ReturnPanel schemas & ValidationReport
 ├── preprocessor.py      # Calendar alignment & missing-value policies

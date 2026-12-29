@@ -17,7 +17,7 @@ Adding a new implementation means: **implement the contract Protocol + register 
 1. **Read the contract:** [`module-contracts.md#2-forecasting-engine-contract`](../03-reference/module-contracts.md#2-forecasting-engine-contract-srcenginecontractsestimatorspy) and [`02-forecasting-engine.md`](../03-reference/modules/02-forecasting-engine.md).
 2. **Implement the `Protocol`:** Create `src/engine/forecasting/xgboost.py` implementing `ReturnEstimatorProtocol` (`name = "xgboost"`).
 3. **Validate parameters early:** Raise `ContractValidationError` on invalid window/hyperparameters.
-4. **Register in `src/engine/forecasting/registry.py`:**
+4. **Register in `src/engine/pipeline/registry.py`:**
 
 ```diff
   FORECASTING_REGISTRY = {
@@ -39,14 +39,16 @@ return_estimator:
 
 ## Registry Mapping
 
-| Role | Contract (`src/engine/contracts/`) | Registry (`src/engine/`) |
+All registries live in `src/engine/pipeline/registry.py`:
+
+| Role | Contract (`src/engine/contracts/`) | Registry Dict (`pipeline/registry.py`) |
 |---|---|---|
-| Data Source | `DataLoaderProtocol` | `data/registry.py` |
-| Return Estimator | `ReturnEstimatorProtocol` | `forecasting/registry.py` |
-| Covariance Estimator | `CovarianceEstimatorProtocol` | `risk/registry.py` |
-| Tail Risk Estimator | `TailRiskEstimatorProtocol` | `risk/registry.py` |
-| Optimizer | `OptimizerProtocol` | `optimization/registry.py` |
-| Metric | `MetricProtocol` | `evaluation/registry.py` |
+| Data Source | `DataLoaderProtocol` | `DATA_LOADER_REGISTRY` |
+| Return Estimator | `ReturnEstimatorProtocol` | `FORECASTING_REGISTRY` |
+| Covariance Estimator | `CovarianceEstimatorProtocol` | `COVARIANCE_REGISTRY` |
+| Tail Risk Estimator | `TailRiskEstimatorProtocol` | `TAIL_RISK_REGISTRY` |
+| Optimizer | `OptimizerProtocol` | `OPTIMIZER_REGISTRY` |
+| Metric | `MetricProtocol` | `METRIC_REGISTRY` |
 
 ## When a Contract Must Change
 

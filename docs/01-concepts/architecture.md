@@ -103,8 +103,8 @@ src/engine/
 ## Extensibility Mechanism (Registry)
 
 - Each module role defines a `Protocol` in `src/engine/contracts/`.
-- Implementations register under a stable string key (e.g., `risk_parity`, `ledoit_wolf`).
-- Adding an implementation = new module file + one-line registry entry + isolated unit tests.
+- Implementations register under a stable string key (e.g., `risk_parity`, `ledoit_wolf`) in the central `src/engine/pipeline/registry.py`.
+- Adding an implementation = new module file + one-line registry entry in `pipeline/registry.py` + isolated unit tests.
 
 
 ## Data Flow
