@@ -9,7 +9,7 @@ target_src: src/engine/cli/main.py
 # Getting Started
 
 > [!NOTE]
-> PortfolioLab is currently in the **documentation/spec phase**. `src/engine/` will be scaffolded following [roadmap.md](../08-roadmap/roadmap.md).
+> PortfolioLab is currently in the **documentation/spec phase**. `src/engine/` will be scaffolded following [roadmap.md](../05-roadmap/roadmap.md).
 
 ## Prerequisites (Planned Phase 1 MVP)
 

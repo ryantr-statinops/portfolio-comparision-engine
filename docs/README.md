@@ -42,7 +42,7 @@ target_src: src/engine/
 ### 3. Core Maintainer (Architecture & Implementation)
 1. [Architecture & Data Flow](01-concepts/architecture.md) — C4 views and dependency boundaries.
 2. [Traceability Matrix](03-reference/traceability-matrix.md) — 1-to-1 mapping from specs to `src/engine/` and `tests/`.
-3. [ADRs](04-decisions/README.md) & [Roadmap](08-roadmap/roadmap.md) — recorded architectural decisions and phased delivery.
+3. [ADRs](04-decisions/README.md) & [Roadmap](05-roadmap/roadmap.md) — recorded architectural decisions and phased delivery.
 
 ---
 
@@ -68,7 +68,7 @@ target_src: src/engine/
 | Data Contracts | [market-data-schema.md](03-reference/data/market-data-schema.md), [dataset-versioning.md](03-reference/data/dataset-versioning.md) | Normative |
 | Module Specs | [modules/01–06](03-reference/modules/) | Normative (Phase 1) |
 | Experiments & Metrics | [experiment-spec.md](03-reference/experiment-spec.md), [metrics-catalog.md](03-reference/metrics-catalog.md), [reproducibility.md](01-concepts/reproducibility.md) | Normative |
-| Decisions & Roadmap | [ADRs](04-decisions/README.md), [roadmap.md](08-roadmap/roadmap.md) | Active |
+| Decisions & Roadmap | [ADRs](04-decisions/README.md), [roadmap.md](05-roadmap/roadmap.md) | Active |
 
 ## Conventions
 

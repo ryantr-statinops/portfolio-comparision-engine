@@ -13,7 +13,7 @@ target_src: src/engine/
 **Starting point:** repo is docs-only (no `src/`, no `pyproject.toml`, no tests).
 
 > [!IMPORTANT]
-> Proposed location: after approval, these 3 files go to `docs/08-roadmap/phase-N-*.md` as living checklists. For now they sit here for review.
+> Proposed location: after approval, these 3 files go to `docs/05-roadmap/phase-N-*.md` as living checklists. For now they sit here for review.
 
 ## Milestones (each = a few small commits, tests first)
 

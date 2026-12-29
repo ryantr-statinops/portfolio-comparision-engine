@@ -83,7 +83,7 @@ Implementations are swappable behind stable contracts — changing one must not 
     │   ├── data/               # Market data schema & dataset versioning
     │   └── modules/            # Per-module SDD specs (01-06 -> src/engine/*)
     ├── 04-decisions/           # Architecture Decision Records (ADRs 0001-0003)
-    └── 08-roadmap/             # Phased delivery plan
+    └── 05-roadmap/             # Phased delivery plan
 ```
 
 ## Documentation
@@ -97,7 +97,7 @@ Start at [`docs/README.md`](docs/README.md). Key references:
 - [Market data schema](docs/03-reference/data/market-data-schema.md)
 - [Experiment spec](docs/03-reference/experiment-spec.md)
 - [Metrics catalog](docs/03-reference/metrics-catalog.md)
-- [Roadmap](docs/08-roadmap/roadmap.md)
+- [Roadmap](docs/05-roadmap/roadmap.md)
 
 ## Roadmap
 
@@ -105,7 +105,7 @@ Start at [`docs/README.md`](docs/README.md). Key references:
 - **Phase 2 — Quant Research Expansion:** forecasting engine, volatility/covariance modeling, HRP/Black-Litterman/CVaR, advanced constraints, optional DuckDB analytics.
 - **Phase 3 — Engine maturity & tracking:** MLflow integration (file store/SQLite backend), comparison workflows, versioning, plugin architecture, matplotlib reporting.
 
-See the full plan in [`docs/08-roadmap/roadmap.md`](docs/08-roadmap/roadmap.md).
+See the full plan in [`docs/05-roadmap/roadmap.md`](docs/05-roadmap/roadmap.md).
 
 ## Technology stack (planned)
 
