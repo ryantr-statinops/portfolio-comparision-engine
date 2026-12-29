@@ -37,22 +37,31 @@ components:
     params: {window: 252, annualize: true}
   covariance_estimator:
     name: ledoit_wolf
+    allow_psd_projection: false
     params: {window: 252, annualize: true}
+  tail_risk:                  # optional
+    name: historical
+    params: {confidence_levels: [0.95, 0.99]}
   optimizer:
     name: mean_variance
+    strict: false
     params: {objective: max_sharpe, risk_free_rate: 0.0}
     constraints:
       long_only: true
       budget: 1.0
       max_weight: 0.25
 
+strategy:
+  warm_up_window: 252
+
 backtest:
   start: "2020-01-01"
   end: "2024-12-31"
   rebalance_frequency: monthly
   transaction_cost_bps: 10
-  warm_up_window: 252
-  benchmark: {name: equal_weight}
+  slippage_bps: 0
+  initial_capital: 100000
+  benchmark: {name: equal_weight}  # optional, defaults to equal_weight
 
 tracking:
   backend: local
@@ -61,7 +70,7 @@ tracking:
 
 ## Required vs Conditional Fields
 
-- **Required:** `experiment.name`, `data`, `components.optimizer`, `backtest`.
+- **Required:** `experiment.name`, `data`, `components.optimizer`, `backtest`. (`strategy.warm_up_window` defaults to `252`; `backtest.benchmark` defaults to `equal_weight`; `backtest.slippage_bps` defaults to `0`; `backtest.initial_capital` defaults to `100000`.)
 - **Conditional:** `components.return_estimator` required iff `optimizer.requires_mu == True`; `components.covariance_estimator` required iff `optimizer.requires_cov == True`.
 
 ## Config Resolution Flow

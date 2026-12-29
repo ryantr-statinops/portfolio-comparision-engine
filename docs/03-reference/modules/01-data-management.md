@@ -46,6 +46,8 @@ flowchart LR
 
 ## 4. Public API & Contracts
 
+`DataManagementPipeline` is the module-level facade orchestrating `DataLoaderProtocol`, validator, preprocessor, returns builder, and store:
+
 ```python
 class DataManagementPipeline(Protocol):
     def load_and_prepare(

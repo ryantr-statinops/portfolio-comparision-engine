@@ -21,6 +21,7 @@ classDiagram
     class PricePanel {
         +DataFrame prices
         +str frequency
+        +str currency
         +str data_version
     }
     class ReturnPanel {
@@ -33,12 +34,22 @@ classDiagram
         +list~str~ asset_ids
         +Series mu
         +str horizon
+        +Series confidence
         +dict metadata
     }
     class CovarianceResult {
         +list~str~ asset_ids
         +DataFrame cov
+        +DataFrame correlation
+        +Series volatility
+        +str frequency
         +bool annualized
+        +dict metadata
+    }
+    class TailRiskResult {
+        +dict var
+        +dict cvar
+        +list~float~ confidence_levels
         +dict metadata
     }
     class OptimizationInput {
@@ -50,12 +61,15 @@ classDiagram
     class OptimizationResult {
         +list~str~ asset_ids
         +Series weights
+        +float expected_return
+        +float expected_risk
         +str solver_status
         +dict metadata
     }
     PricePanel --> ReturnPanel : derives
     ReturnPanel --> ExpectedReturnResult : 02 Forecasting
     ReturnPanel --> CovarianceResult : 03 Risk
+    ReturnPanel --> TailRiskResult : 03 Tail Risk
     ExpectedReturnResult --> OptimizationInput
     CovarianceResult --> OptimizationInput
     OptimizationInput --> OptimizationResult : 04 Optimizer
@@ -67,7 +81,7 @@ classDiagram
 - **Time index:** `date` is UTC-normalized, sorted ascending, with no duplicates.
 - **Alignment:** All vectors/matrices entering `04` must share identical `asset_ids` ordering.
 - **No side effects:** Compute modules (`02`–`05`) never write files or mutate global state.
-- **Metadata:** Every result carries `method`, `params` (resolved), and `generated_at` (UTC ISO-8601).
+- **Metadata:** Every result carries `method`, `params` (resolved), and `generated_at` (UTC ISO-8601) inside its `metadata` dict.
 
 ---
 
@@ -113,7 +127,8 @@ class TailRiskEstimatorProtocol(Protocol):
     def estimate_tail_risk(self, returns: ReturnPanel | pd.Series, config: TailRiskConfig) -> TailRiskResult: ...
 ```
 
-- **Covariance Output (`CovarianceResult`):** `asset_ids`, `cov` ($N \times N$ matrix), optional `volatility`, optional `correlation`, `frequency`, `annualized: bool`, `metadata`.
+- **Covariance Config & Output (`CovarianceResult`):** `CovarianceEstimatorConfig(name: str, params: dict[str, Any], allow_psd_projection: bool = False)`. Output: `asset_ids`, `cov` ($N \times N$ matrix), optional `volatility`, optional `correlation`, `frequency`, `annualized: bool`, `metadata`.
+- **Tail Risk Output (`TailRiskResult`):** `var: dict[float, float]`, `cvar: dict[float, float]` (keyed by confidence level $\alpha$), `confidence_levels: list[float]`, `metadata`.
 - **Invariants:** $\Sigma$ is symmetric and positive semi-definite (PSD); if near-PSD projection is applied, `metadata["psd_adjusted"] = True`. No `NaN`/`inf`.
 
 ---
@@ -128,6 +143,7 @@ class OptimizerProtocol(Protocol):
     def optimize(self, inputs: OptimizationInput, config: OptimizerConfig) -> OptimizationResult: ...
 ```
 
+- **Config (`OptimizerConfig`):** `name: str`, `params: dict[str, Any]`, `constraints: OptimizationConstraints`, `strict: bool = False`. (`requires_mu` / `requires_cov` may be properties resolved from config for hybrid optimizers.)
 - **Input (`OptimizationInput`):** `asset_ids`, `mu` (optional), `cov` (optional), `constraints: OptimizationConstraints` (`long_only`, `budget=1.0`, `min_weight`, `max_weight`, `weight_bounds`, `sector_bounds`, `turnover_limit`), `current_weights` (optional).
 - **Output (`OptimizationResult`):** `asset_ids`, `weights` (`asset_id -> float`), `expected_return`, `expected_risk`, `solver_status: Literal["optimal", "feasible", "infeasible", "error"]`, `metadata`.
 - **Invariants:** Finite weights aligned to `asset_ids`; $|\sum w_i - \text{budget}| \le 10^{-6}$; bounds respected when `optimal|feasible`. Never fabricate weights on `infeasible`.
@@ -157,12 +173,15 @@ class EvaluatorProtocol(Protocol):
 ## 6. Experiment Management Contract (`src/engine/contracts/experiments.py`)
 
 ```python
+RunStatus = Literal["Pending", "Running", "Finalized", "Failed"]
+
 class ExperimentTrackerProtocol(Protocol):
     def record(self, run: ExperimentRun) -> RunRecord: ...
     def compare(self, run_ids: list[str]) -> ComparisonReport: ...
 ```
 
-- **Input (`ExperimentRun`):** `experiment_name`, `run_id`, `resolved_config`, `data_version`, `code_version` (git SHA), `seed`, `metrics`, `artifacts`, `status`, `started_at`, `finished_at`.
+- **Input (`ExperimentRun`):** `experiment_name`, `run_id`, `resolved_config`, `data_version`, `code_version` (git SHA), `seed`, `metrics`, `artifacts`, `status: RunStatus`, `started_at`, `finished_at`.
+- **Output (`RunRecord`):** Immutable snapshot of `ExperimentRun` with `status: RunStatus`. (`ExperimentTrackerProtocol` is defined here and implemented by `local_store.py` and `mlflow_store.py`.)
 - **Invariants:** Finalized `RunRecord` is immutable; re-runs generate a new `run_id`.
 
 ---

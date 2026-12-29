@@ -26,10 +26,10 @@ depends_on:
 ```text
 src/engine/experiments/
 ├── __init__.py
-├── base.py              # ExperimentTrackerProtocol
+├── base.py              # Shared helpers & redaction (implements contracts/experiments.py)
 ├── local_store.py       # Phase 1–2: ./runs/<run_id>/ JSON + Parquet/PNG artifacts
 ├── mlflow_store.py      # Phase 3: MLflow file store / SQLite backend
-└── compare.py           # Cross-run comparison & apples-to-apples guard
+└── compare.py           # Phase 3: Cross-run comparison & apples-to-apples guard
 ```
 
 ## 3. Run Lifecycle State Machine
@@ -37,7 +37,7 @@ src/engine/experiments/
 ```mermaid
 stateDiagram-v2
     [*] --> Pending : assign run_id & resolved_config
-    Pending --> Running : attach data_version & git_sha
+    Pending --> Running : attach data_version & code_version
     Running --> Finalized : persist metrics & artifacts (immutable)
     Running --> Failed : record error & partial artifacts
     Finalized --> [*]
@@ -52,7 +52,7 @@ stateDiagram-v2
 | `RunRecord` | Run | Immutable once finalized |
 | `resolved_config` | Params & JSON Artifact | Secrets redacted |
 | `MetricsReport` | Metrics | Float scalars |
-| `data_version`, `git_sha` | Tags | Lineage tracking |
+| `data_version`, `code_version` | Tags | Lineage tracking |
 
 ## 5. Invariants & Error Taxonomy
 
@@ -66,13 +66,15 @@ stateDiagram-v2
 ```yaml
 experiment:
   name: mvo-vs-risk-parity
-  tracking:
-    backend: local        # local | mlflow
-    uri: ./runs
   tags: {phase: mvp}
+
+tracking:
+  backend: local          # local | mlflow (Phase 3)
+  uri: ./runs
 ```
 
 ## 7. Acceptance & Verification Tests
 
 - [ ] `test_local_store.py`: Persists `resolved_config.yaml`, `metrics.json`, and artifacts; rejects overwrite of finalized run.
-- [ ] `test_compare.py`: Flags `data_version` or `universe` mismatch across runs.
+- [ ] `test_reproducibility.py`: Re-running identical `resolved_config` + `seed` + `data_version` produces identical metrics.
+- [ ] `test_compare.py` (Phase 3): Flags `data_version` or `universe` mismatch across runs.

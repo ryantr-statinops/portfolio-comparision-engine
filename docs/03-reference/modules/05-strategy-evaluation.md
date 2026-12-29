@@ -72,6 +72,9 @@ $$
 ## 6. Configuration Schema
 
 ```yaml
+strategy:
+  warm_up_window: 252
+
 backtest:
   start: "2020-01-01"
   end: "2024-12-31"

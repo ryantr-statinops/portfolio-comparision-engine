@@ -50,8 +50,11 @@ class OptimizerProtocol(Protocol):
 | `min_variance` | no | yes | Phase 1 |
 | `risk_parity` | no | yes | Phase 1 |
 | `hrp` | no | yes | Phase 2 |
-| `black_litterman` | views | yes | Phase 2 |
-| `cvar_optimization` | depends | depends | Phase 2 |
+| `black_litterman` | `bool` (true if views provided) | yes | Phase 2 |
+| `cvar_optimization` | `bool` (true if target return set) | `bool` (optional) | Phase 2 |
+
+> [!NOTE]
+> `requires_mu` and `requires_cov` are boolean properties (`bool`), resolved dynamically from config for hybrid optimizers (`black_litterman`, `cvar_optimization`).
 
 ## 4. Mathematical Formulations
 
@@ -83,6 +86,7 @@ $$
 ```yaml
 optimizer:
   name: mean_variance
+  strict: false
   params: {objective: max_sharpe, risk_free_rate: 0.0}
   constraints: {long_only: true, budget: 1.0, min_weight: 0.0, max_weight: 0.25}
 ```
