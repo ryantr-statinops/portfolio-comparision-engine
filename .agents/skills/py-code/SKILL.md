@@ -21,7 +21,7 @@ Entry point for Python work in `src/engine/` and `tests/`. Read the matching ref
 
 - **Stack (`pyproject.toml`):** Python `>=3.10`, `torch >= 2.0`, `numpy`, `pandas >= 2.0`, `scipy`, `pyarrow`, `pyyaml`. Managed with `uv` (`uv.lock`). Do **not** add new dependencies without explicit approval (`ADR-0003`).
 - **Formatting & Linting:** `line-length = 100` (`black` and `ruff` rules `E, W, F, I, UP, B`).
-- **Package DAG (`docs/02-architecture/system-architecture.md` & `docs/02-architecture/traceability-matrix.md`):**
+- **Package DAG (`docs/01-concepts/architecture.md` & `docs/03-reference/traceability-matrix.md`):**
   - `data` -> `factors` -> `models` -> `engine` -> `backtest`.
   - Keep `models/` pure `torch.nn` (no ticker strings, file paths, or YAML parsing inside `nn.Module`).
 - **Tensor Shape Comments:** Annotate non-obvious tensors with explicit dimensions (`# [N, K]`, `# [B, N, K]`, `# [B, M]`).
