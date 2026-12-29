@@ -63,15 +63,18 @@ $$
 \min_{w} \quad w^\top \Sigma w \qquad \text{s.t.} \quad \mathbf{1}^\top w = \text{budget}, \quad w_{\min} \le w \le w_{\max}
 $$
 
-**Mean-Variance (`mean_variance`, Max Sharpe):**
+**Mean-Variance (`mean_variance`, Max Sharpe via Cornuejols–Tütüncü):**
+Non-convex Sharpe maximization is homogenized into a convex QP with $y = \kappa w$, $\kappa > 0$:
 $$
-\max_{w} \quad \frac{w^\top \mu - r_f}{\sqrt{w^\top \Sigma w}} \qquad \text{s.t.} \quad \mathbf{1}^\top w = \text{budget}, \quad w_{\min} \le w \le w_{\max}
+\min_{y \ge 0, \kappa > 0} \quad y^\top \Sigma y \qquad \text{s.t.} \quad (\mu - r_f)^\top y = 1, \quad \mathbf{1}^\top y = \kappa \cdot \text{budget}, \quad \kappa w_{\min} \le y \le \kappa w_{\max}
 $$
+Recover $w^* = y^* / \kappa^*$. (`min_vol` minimizes $w^\top \Sigma w$; `target_return` adds $\mu^\top w \ge \mu_{\text{target}}$.)
 
 **Risk Parity (`risk_parity`, Equal Risk Contribution):**
 $$
-\min_{w > 0} \sum_{i=1}^{N} \sum_{j=1}^{N} \left( w_i (\Sigma w)_i - w_j (\Sigma w)_j \right)^2 \qquad \text{s.t.} \quad \mathbf{1}^\top w = \text{budget}
+\min_{w \ge \epsilon} \sum_{i=1}^{N} \sum_{j=1}^{N} \left( w_i (\Sigma w)_i - w_j (\Sigma w)_j \right)^2 \qquad \text{s.t.} \quad \mathbf{1}^\top w = \text{budget}, \quad w_{\min} \le w \le w_{\max}
 $$
+($\epsilon > 0$ ensures a closed feasible domain; optional `min_weight` / `max_weight` bounds apply when configured.)
 
 ## 5. Invariants & Error Taxonomy
 
