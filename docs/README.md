@@ -22,7 +22,7 @@ target_src: src/engine/
 | **Tutorials** | Learning-oriented setup & first run | [Getting Started](02-guides/getting-started.md) |
 | **How-to Guides** | Task-oriented recipes & extension | [Configuration](02-guides/configuration.md), [Extension Guide](02-guides/extending-the-engine.md), [Development Guide](02-guides/development.md) |
 | **Explanation** | Why the system is designed this way | [Vision & Scope](01-concepts/vision-and-scope.md), [Design Principles](01-concepts/design-principles.md), [System Architecture](01-concepts/architecture.md), [Data Flow](01-concepts/architecture.md), [Reproducibility](01-concepts/reproducibility.md), [ADRs](04-decisions/README.md) |
-| **Reference** | Normative contracts, schemas & math | [Module Contracts](03-reference/module-contracts.md), [Traceability Matrix](03-reference/traceability-matrix.md), [Market Data Schema](03-reference/data/market-data-schema.md), [Dataset Versioning](03-reference/data/dataset-versioning.md), [Module Specs (01–06)](#module-specifications-04-modules), [Experiment Spec](03-reference/experiment-spec.md), [Metrics Catalog](03-reference/metrics-catalog.md), [Glossary](03-reference/glossary.md) |
+| **Reference** | Normative contracts, schemas & math | [Module Contracts](03-reference/module-contracts.md), [Traceability Matrix](03-reference/traceability-matrix.md), [Market Data Schema](03-reference/data/market-data-schema.md), [Dataset Versioning](03-reference/data/dataset-versioning.md), [Module Specs (01–06)](#module-specifications-03-referencemodules), [Experiment Spec](03-reference/experiment-spec.md), [Metrics Catalog](03-reference/metrics-catalog.md), [Glossary](03-reference/glossary.md) |
 
 ---
 
