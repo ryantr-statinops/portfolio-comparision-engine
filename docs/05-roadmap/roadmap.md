@@ -23,9 +23,10 @@ Execution plan: [phase-1-mvp.md](phase-1-mvp.md)
 **Goal:** End-to-end `src/engine/` pipeline on historical data with swappable optimizers.
 
 - [ ] Data ingestion (CSV/Parquet) + Pandera validation + SHA-256 manifests ([01-data-management.md](../03-reference/modules/01-data-management.md)).
+- [ ] Baseline estimators: `historical_mean` ([02-forecasting-engine.md](../03-reference/modules/02-forecasting-engine.md)); covariance (`sample`, `ledoit_wolf`) & historical tail risk ([03-risk-modeling-engine.md](../03-reference/modules/03-risk-modeling-engine.md)).
 - [ ] Optimizers: `mean_variance`, `min_variance`, `risk_parity` ([04-portfolio-optimization-engine.md](../03-reference/modules/04-portfolio-optimization-engine.md)).
-- [ ] Historical backtesting (rebalance, `warm_up_window`, turnover costs) + canonical metrics ([05-strategy-evaluation.md](../03-reference/modules/05-strategy-evaluation.md)).
-- [ ] Local run records (`./runs/`) + basic `matplotlib` plots + CLI (`portfoliolab`).
+- [ ] Historical backtesting (rebalance, `warm_up_window`, turnover costs) + canonical metrics + basic `report.py` ([05-strategy-evaluation.md](../03-reference/modules/05-strategy-evaluation.md)).
+- [ ] Local run records (`./runs/`) + basic `matplotlib` plots + CLI (`portfoliolab`). (`compare.py` full cross-run workflows in Phase 3.)
 
 **Exit criteria:** Run two optimizer configs on the same dataset via library/CLI and compare metrics reproducibly.
 

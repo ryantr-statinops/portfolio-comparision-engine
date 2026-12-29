@@ -26,7 +26,6 @@ depends_on:
 ```text
 src/engine/data/
 ├── __init__.py
-├── registry.py          # Source loader registry (csv, parquet, api)
 ├── loaders.py           # CSVLoader, ParquetLoader, API adapters
 ├── validator.py         # Pandera PricePanel/ReturnPanel schemas & ValidationReport
 ├── preprocessor.py      # Calendar alignment & missing-value policies
@@ -46,6 +45,8 @@ flowchart LR
 ```
 
 ## 4. Public API & Contracts
+
+`DataManagementPipeline` is the module-level facade orchestrating `DataLoaderProtocol`, validator, preprocessor, returns builder, and store:
 
 ```python
 class DataManagementPipeline(Protocol):
@@ -86,5 +87,5 @@ data:
 ## 8. Acceptance & Verification Tests
 
 - [ ] `test_loaders.py`: Loads synthetic CSV/Parquet into canonical `PricePanel`.
-- [ ] `test_validator.py`: Rejects duplicate dates and non-positive prices with `DataIngestionError`.
+- [ ] `test_validator.py`: Rejects duplicate dates with `ContractValidationError` and non-positive prices with `DataIngestionError`.
 - [ ] `test_returns.py`: Matches golden simple & log return values; `data_version` deterministic.

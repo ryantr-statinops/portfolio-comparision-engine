@@ -26,7 +26,6 @@ depends_on:
 src/engine/risk/
 ├── __init__.py
 ├── base.py              # PSD validation & near-PSD projection helpers
-├── registry.py          # Covariance & tail-risk registries
 ├── sample.py            # Phase 1: Sample covariance
 ├── ledoit_wolf.py       # Phase 1–2: Ledoit-Wolf shrinkage covariance
 ├── ewma.py              # Phase 2: Exponentially weighted covariance
@@ -41,6 +40,12 @@ class CovarianceEstimatorProtocol(Protocol):
     def estimate_covariance(
         self, returns: ReturnPanel, config: CovarianceEstimatorConfig
     ) -> CovarianceResult: ...
+
+class TailRiskEstimatorProtocol(Protocol):
+    name: str
+    def estimate_tail_risk(
+        self, returns: ReturnPanel | pd.Series, config: TailRiskConfig
+    ) -> TailRiskResult: ...
 ```
 
 | Registry Key | Role | Phase |
@@ -49,6 +54,7 @@ class CovarianceEstimatorProtocol(Protocol):
 | `ledoit_wolf` | Covariance | Phase 1–2 |
 | `ewma` | Volatility / Cov | Phase 2 |
 | `garch` / `dcc_garch` | Volatility / Cov | Phase 2 |
+| `lstm_vol` | Volatility | Phase 2 |
 | `historical` | Tail Risk (VaR/CVaR) | Phase 1 |
 
 ## 4. Mathematical Specification
@@ -83,6 +89,7 @@ $$
 ```yaml
 covariance_estimator:
   name: ledoit_wolf
+  allow_psd_projection: false
   params: {window: 252, annualize: true}
 
 tail_risk:

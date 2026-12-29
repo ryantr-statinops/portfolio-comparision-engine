@@ -21,7 +21,7 @@ target_src: src/engine/
 |---|---|---|
 | **Tutorials** | Learning-oriented setup & first run | [Getting Started](02-guides/getting-started.md) |
 | **How-to Guides** | Task-oriented recipes & extension | [Configuration](02-guides/configuration.md), [Extension Guide](02-guides/extending-the-engine.md), [Development Guide](02-guides/development.md) |
-| **Explanation** | Why the system is designed this way | [Vision & Scope](01-concepts/vision-and-scope.md), [Design Principles](01-concepts/design-principles.md), [System Architecture](01-concepts/architecture.md), [Data Flow](01-concepts/architecture.md), [Reproducibility](01-concepts/reproducibility.md), [ADRs](04-decisions/README.md) |
+| **Explanation** | Why the system is designed this way | [Vision & Scope](01-concepts/vision-and-scope.md), [Design Principles](01-concepts/design-principles.md), [Architecture & Data Flow](01-concepts/architecture.md), [Reproducibility](01-concepts/reproducibility.md), [ADRs](04-decisions/README.md) |
 | **Reference** | Normative contracts, schemas & math | [Module Contracts](03-reference/module-contracts.md), [Traceability Matrix](03-reference/traceability-matrix.md), [Market Data Schema](03-reference/data/market-data-schema.md), [Dataset Versioning](03-reference/data/dataset-versioning.md), [Module Specs (01–06)](#module-specifications-03-referencemodules), [Experiment Spec](03-reference/experiment-spec.md), [Metrics Catalog](03-reference/metrics-catalog.md), [Glossary](03-reference/glossary.md) |
 
 ---
@@ -42,7 +42,7 @@ target_src: src/engine/
 ### 3. Core Maintainer (Architecture & Implementation)
 1. [Architecture & Data Flow](01-concepts/architecture.md) — C4 views and dependency boundaries.
 2. [Traceability Matrix](03-reference/traceability-matrix.md) — 1-to-1 mapping from specs to `src/engine/` and `tests/`.
-3. [ADRs](04-decisions/README.md) & [Roadmap](08-roadmap/roadmap.md) — recorded architectural decisions and phased delivery.
+3. [ADRs](04-decisions/README.md) & [Roadmap](05-roadmap/roadmap.md) — recorded architectural decisions and phased delivery.
 
 ---
 
@@ -68,7 +68,7 @@ target_src: src/engine/
 | Data Contracts | [market-data-schema.md](03-reference/data/market-data-schema.md), [dataset-versioning.md](03-reference/data/dataset-versioning.md) | Normative |
 | Module Specs | [modules/01–06](03-reference/modules/) | Normative (Phase 1) |
 | Experiments & Metrics | [experiment-spec.md](03-reference/experiment-spec.md), [metrics-catalog.md](03-reference/metrics-catalog.md), [reproducibility.md](01-concepts/reproducibility.md) | Normative |
-| Decisions & Roadmap | [ADRs](04-decisions/README.md), [roadmap.md](08-roadmap/roadmap.md) | Active |
+| Decisions & Roadmap | [ADRs](04-decisions/README.md), [roadmap.md](05-roadmap/roadmap.md) | Active |
 
 ## Conventions
 

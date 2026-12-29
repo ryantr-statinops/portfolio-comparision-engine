@@ -9,4 +9,4 @@ Source of truth for specifications, contracts, and architecture mapping to `src/
 - **Experiment YAML spec & LaTeX metrics** -> `docs/03-reference/`
 - **Setup, configuration, extension & development guides** -> `docs/02-guides/`
 - **Architecture Decision Records (ADRs)** -> `docs/04-decisions/` (`adr-XXXX-*.md`)
-- **Phased delivery checklists** -> `docs/08-roadmap/roadmap.md`
+- **Phased delivery checklists** -> `docs/05-roadmap/roadmap.md`

@@ -15,7 +15,7 @@ Canonical mathematical definitions for all evaluation metrics in `src/engine/eva
 ## Conventions
 
 - Let $r_t$ be periodic portfolio returns for $t = 1, \dots, T$, and $V_t$ be the equity curve ($V_0 = 1$ normalized).
-- Annualization factor $N \in \{252, 52, 12\}$ derives from `frequency`.
+- Annualization factor $P \in \{252, 52, 12\}$ derives from `frequency` ($N$ denotes asset count).
 - Risk-free rate $r_f$ is annualized (default $r_f = 0$). Metrics are reported as decimals (`0.10` = `10%`).
 
 ## 1. Performance Metrics
@@ -25,14 +25,14 @@ $$
 $$
 
 $$
-\text{Annualized Return} = \left(\frac{V_T}{V_0}\right)^{N / T} - 1
+\text{Annualized Return} = \left(\frac{V_T}{V_0}\right)^{P / T} - 1
 $$
 
 ## 2. Risk Metrics
 
-**Annualized Volatility & Downside Deviation** (with Minimum Acceptable Return $\text{MAR} = 0$):
+**Annualized Volatility & Downside Deviation** (sample `ddof=1` for $\sigma_{\text{ann}}$; population $1/T$ for $\sigma_{\text{down}}$ with Minimum Acceptable Return $\text{MAR} = 0$):
 $$
-\sigma_{\text{ann}} = \text{std}(r) \cdot \sqrt{N}, \qquad \sigma_{\text{down}} = \sqrt{\frac{1}{T}\sum_{t=1}^{T} \min(r_t - \text{MAR}, 0)^2} \cdot \sqrt{N}
+\sigma_{\text{ann}} = \text{std}(r, \text{ddof}=1) \cdot \sqrt{P}, \qquad \sigma_{\text{down}} = \sqrt{\frac{1}{T}\sum_{t=1}^{T} \min(r_t - \text{MAR}, 0)^2} \cdot \sqrt{P}
 $$
 
 **Maximum Drawdown** (non-positive):
@@ -51,6 +51,9 @@ $$
 \text{Sharpe} = \frac{R_{\text{ann}} - r_f}{\sigma_{\text{ann}}}, \qquad \text{Sortino} = \frac{R_{\text{ann}} - r_f}{\sigma_{\text{down}}}, \qquad \text{Calmar} = \frac{R_{\text{ann}}}{|\text{MDD}|}
 $$
 
+> [!NOTE]
+> PortfolioLab uses geometric annualized return ($R_{\text{ann}}$, CAGR) in the Sharpe, Sortino, and Calmar numerators rather than arithmetic mean excess return.
+
 ## 4. Portfolio Turnover & Transaction Cost
 
 At rebalance $t$ with drifted weights $w_t^-$ and target weights $w_t^+$:
@@ -61,6 +64,6 @@ $$
 ## 5. Edge-Case & Comparison Rules
 
 > [!IMPORTANT]
-> When a denominator is zero ($\sigma_{\text{ann}} = 0$, $\sigma_{\text{down}} = 0$, or $\text{MDD} = 0$), return `NaN`/`None` with an explicit reason — **never coerce undefined ratios to `0.0`**.
+> When $T = 0$, $V_0 \le 0$, or a denominator is zero ($\sigma_{\text{ann}} = 0$, $\sigma_{\text{down}} = 0$, or $\text{MDD} = 0$), return `NaN`/`None` with an explicit reason — **never coerce undefined metrics or ratios to `0.0`**.
 
 - Compare strategies only under identical `universe`, `date_range`, `frequency`, `rebalance_frequency`, and `cost` model.

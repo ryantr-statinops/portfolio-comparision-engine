@@ -8,7 +8,7 @@ depends_on:
   - docs/01-concepts/design-principles.md
 ---
 
-# System Architecture
+# Architecture and Data Flow
 
 ## Overview
 
@@ -103,10 +103,9 @@ src/engine/
 ## Extensibility Mechanism (Registry)
 
 - Each module role defines a `Protocol` in `src/engine/contracts/`.
-- Implementations register under a stable string key (e.g., `risk_parity`, `ledoit_wolf`).
-- Adding an implementation = new module file + one-line registry entry + isolated unit tests.
+- Implementations register under a stable string key (e.g., `risk_parity`, `ledoit_wolf`) in the central `src/engine/pipeline/registry.py`.
+- Adding an implementation = new module file + one-line registry entry in `pipeline/registry.py` + isolated unit tests.
 
----
 
 ## Data Flow
 
@@ -137,20 +136,19 @@ flowchart LR
 3. **Risk Estimation (`03`) — Optional / Configurable:** Consume `ReturnPanel` → emit `CovarianceResult` ($\Sigma$) and/or `TailRiskResult`.
 4. **Portfolio Optimization (`04`) — Required:** Consume $\mu$ (optional), $\Sigma$ (optional), constraints, and `current_weights` → emit `OptimizationResult`.
 5. **Backtesting & Evaluation (`05`) — Required:** Execute rolling/periodic rebalance over `PricePanel`/`ReturnPanel` → apply transaction costs → compute `MetricsReport` and benchmark delta.
-6. **Experiment Tracking (`06`) — Required:** Persist resolved config + `data_version` + git SHA + metrics + artifacts to local store (or MLflow in Phase 3).
+6. **Experiment Tracking (`06`) — Required:** Persist resolved config + `data_version` + `code_version` (git SHA) + metrics + artifacts to local store (or MLflow in Phase 3).
 
 ### Runtime Rebalance Sequence (No Look-Ahead)
 
 ```mermaid
 sequenceDiagram
-    participant Runner as Pipeline Runner
     participant Eval as 05. Backtest Engine
     participant Fcst as 02. Return Estimator
     participant Risk as 03. Risk Estimator
     participant Opt as 04. Optimizer
 
     loop At each rebalance date t
-        Eval->>Eval: Slice ReturnPanel[:, :t] (strictly <= t)
+        Eval->>Eval: Slice ReturnPanel (index <= t)
         opt return_estimator configured
             Eval->>Fcst: estimate_returns(slice_t, horizon)
             Fcst-->>Eval: ExpectedReturnResult (mu)
@@ -166,7 +164,7 @@ sequenceDiagram
 ```
 
 > [!WARNING]
-> **No Look-Ahead Guarantee:** Every rolling window slice passed to `02` and `03` at decision timestamp $t$ must strictly satisfy $\text{index} \le t$.
+> **No Look-Ahead Guarantee:** Every rolling window slice passed to `02` and `03` at decision timestamp $t$ must satisfy $\text{index} \le t$.
 
 ### Key Flow Rules
 

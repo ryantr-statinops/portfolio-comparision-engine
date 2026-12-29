@@ -26,7 +26,6 @@ depends_on:
 src/engine/forecasting/
 ├── __init__.py
 ├── base.py              # BaseReturnEstimator & universe/NaN guards
-├── registry.py          # Name-to-estimator registry
 ├── historical_mean.py   # Phase 1 baseline estimator
 └── ml/                  # Phase 2+ (arima, sklearn, xgboost, pytorch)
 ```
@@ -50,10 +49,12 @@ class ReturnEstimatorProtocol(Protocol):
 
 ## 4. Mathematical Specification
 
-For `historical_mean` over lookback window $W$ and annualization factor $N$:
+For `historical_mean` over lookback window $W$, annualization factor $P$, and horizon length $h$ (in periods):
 $$
-\hat{\mu}_i = \frac{1}{W} \sum_{k=t-W+1}^{t} r_{i,k}, \qquad \hat{\mu}_{i,\text{ann}} = \hat{\mu}_i \cdot N
+\hat{\mu}_i = \frac{1}{W} \sum_{k=t-W+1}^{t} r_{i,k}, \qquad \hat{\mu}_{i,\text{ann}} = \hat{\mu}_i \cdot P, \qquad \hat{\mu}_{i,h} = \hat{\mu}_i \cdot h
 $$
+
+- **Precedence:** If `params.annualize == True`, return $\hat{\mu}_{i,\text{ann}}$; otherwise scale to `horizon` ($\hat{\mu}_{i,h}$).
 
 ## 5. Invariants & Error Taxonomy
 
